@@ -1,0 +1,10 @@
+#!/bin/bash
+# Save the desktop config snapshot to the private yokkiro-dotfiles repo.
+set -euo pipefail
+cd "$HOME"
+if [[ -n $(git status --porcelain) ]]; then
+    git add -A
+    git commit -q -m "Backup: $(date '+%Y-%m-%d %H:%M')"
+fi
+git push -q origin main
+echo "Saved to github.com/yokkiro2-rgb/yokkiro-dotfiles"
