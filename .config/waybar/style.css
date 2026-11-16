@@ -83,7 +83,7 @@ window#waybar {
 
 #clock {
     color: #1f2531;
-    font-family: "Noto Sans", sans-serif;
+    font-family: "Montserrat", "Noto Sans", sans-serif;
     font-size: 13px;
     font-weight: 700;
     font-feature-settings: "tnum";

@@ -151,7 +151,8 @@
     "format-icons": ["", "", "", "", ""],
     "format-warning": "{icon}  {capacity}%",
     "format-critical": "{icon}  {capacity}%",
-    "tooltip-format": "Аккумулятор: {capacity}%",
+    "format-time": "{H} ч {M} мин",
+    "tooltip-format": "Аккумулятор: {capacity}%\n{timeTo}",
     "states": { "warning": 25, "critical": 12 }
   },
 

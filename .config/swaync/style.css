@@ -1,17 +1,17 @@
-/* Yokkiro / Soft Graphite — the same surface and colors as Waybar. */
+/* Yokkiro / Soft Daylight — the same surface and colors as Waybar. */
 :root {
-  --cc-bg: rgba(28, 33, 43, 0.96);
-  --noti-border-color: rgba(226, 229, 236, 0.14);
-  --noti-bg: 28, 33, 43;
-  --noti-bg-alpha: 0.90;
-  --noti-bg-darker: rgba(28, 33, 43, 0.92);
-  --noti-bg-hover: rgba(171, 186, 207, 0.09);
-  --noti-bg-focus: rgba(171, 186, 207, 0.09);
+  --cc-bg: rgba(250, 250, 248, 0.97);
+  --noti-border-color: rgba(42, 49, 64, 0.12);
+  --noti-bg: 250, 250, 248;
+  --noti-bg-alpha: 0.97;
+  --noti-bg-darker: rgba(243, 243, 240, 0.96);
+  --noti-bg-hover: rgba(42, 49, 64, 0.06);
+  --noti-bg-focus: rgba(42, 49, 64, 0.06);
   --noti-close-bg: transparent;
-  --noti-close-bg-hover: rgba(192, 201, 216, 0.12);
-  --text-color: #f2f0eb;
-  --text-color-disabled: #a5acb8;
-  --bg-selected: #c0c9d8;
+  --noti-close-bg-hover: rgba(42, 49, 64, 0.08);
+  --text-color: #2a3140;
+  --text-color-disabled: #97a0af;
+  --bg-selected: #2a3140;
   --border: 1px solid var(--noti-border-color);
   --border-radius: 10px;
   --notification-icon-size: 28px;
@@ -43,7 +43,7 @@
   box-shadow: none;
 }
 .control-center .control-center-list-placeholder {
-  color: #bcc4d0;
+  color: #5c6675;
   opacity: 1;
   font-size: 13px;
   min-height: 0;
@@ -51,13 +51,14 @@
 }
 .widget { margin: 0; padding: 4px 6px; min-height: 0; }
 .widget-title > label {
-  color: #e5e7ec;
+  color: #1f2531;
+  font-family: "Montserrat", "Noto Sans", sans-serif;
   font-size: 14px;
   font-weight: 700;
 }
 .widget-title > button {
   background: transparent;
-  color: #bcc4d0;
+  color: #5c6675;
   border: none;
   box-shadow: none;
   min-height: 0;
@@ -67,8 +68,8 @@
   font-size: 12px;
 }
 .widget-title > button:hover {
-  background: rgba(192, 201, 216, 0.09);
-  color: #f2f0eb;
+  background: rgba(42, 49, 64, 0.07);
+  color: #12161f;
 }
 .widget-title > button label { font-size: 12px; font-weight: 700; }
 
@@ -93,46 +94,46 @@
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
   font-size: 14px;
   font-weight: 700;
-  color: #f2f0eb;
+  color: #1f2531;
 }
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
   font-size: 13px;
   font-weight: 500;
-  color: #d8dde5;
+  color: #3c4454;
 }
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
   font-size: 11px;
   font-weight: 600;
-  color: #b5bfcd;
+  color: #8b95a5;
   margin-right: 20px;
 }
 /* The center already has a translucent surface; avoid two opaque layers. */
 .control-center .notification-row .notification-background { padding: 3px 2px; }
 .control-center .notification-row .notification-background .notification {
-  background: rgba(192, 201, 216, 0.035);
-  border-color: rgba(226, 229, 236, 0.09);
+  background: rgba(42, 49, 64, 0.03);
+  border-color: rgba(42, 49, 64, 0.08);
 }
 .notification-row .notification-background .notification.critical {
-  border-color: rgba(212, 161, 165, 0.55);
+  border-color: rgba(176, 87, 95, 0.55);
 }
 .notification-group.collapsed .notification-row .notification {
-  background-color: rgba(28, 33, 43, 0.88);
+  background-color: rgba(248, 247, 243, 0.92);
 }
 .notification-row .notification-background .notification .notification-alt-actions { padding: 2px 4px 4px; }
 .notification-row .notification-background .notification .notification-action { margin: 2px; }
 .notification-action > button {
-  background: rgba(192, 201, 216, 0.06);
-  color: #d8dbe1;
+  background: rgba(42, 49, 64, 0.06);
+  color: #3c4454;
   border: none;
   border-radius: 6px;
   min-height: 0;
   padding: 4px 8px;
   box-shadow: none;
 }
-.notification-action > button:hover { background: rgba(192, 201, 216, 0.12); color: #f2f0eb; }
+.notification-action > button:hover { background: rgba(42, 49, 64, 0.10); color: #12161f; }
 .close-button {
   background: transparent;
-  color: #a5acb8;
+  color: #8b95a5;
   min-width: 18px;
   min-height: 18px;
   padding: 0;
@@ -140,27 +141,28 @@
   margin-right: 8px;
   border-radius: 5px;
 }
-.close-button:hover { color: #f2f0eb; background: rgba(192, 201, 216, 0.12); }
+.close-button:hover { color: #12161f; background: rgba(42, 49, 64, 0.08); }
 .notification-group .notification-group-headers { margin: 2px 6px; }
 .notification-group .notification-group-headers .notification-group-header {
   font-size: 12px;
-  color: #bcc4d0;
+  color: #5c6675;
 }
 
 /* Quick controls live in SwayNC itself, not a second desktop shell. */
 .widget-label.control-heading { margin: 2px 4px 8px; }
 .widget-label.control-heading > label {
-  color: #f2f0eb;
+  color: #1f2531;
+  font-family: "Montserrat", "Noto Sans", sans-serif;
   font-size: 17px;
   font-weight: 700;
 }
 .widget-buttons-grid { padding: 0; margin: 0 0 8px; }
 .widget-buttons-grid flowboxchild { padding: 3px; }
 .widget-buttons-grid button {
-  background: rgba(192, 201, 216, 0.065);
+  background: rgba(42, 49, 64, 0.055);
   background-image: none;
-  color: #e5e7ec;
-  border: 1px solid rgba(226, 229, 236, 0.07);
+  color: #2a3140;
+  border: 1px solid rgba(42, 49, 64, 0.08);
   border-radius: 8px;
   padding: 8px 12px;
   min-height: 30px;
@@ -177,21 +179,21 @@
 .widget-buttons-grid.connectivity button { min-width: 132px; }
 .widget-buttons-grid button:hover,
 .widget-buttons-grid button:focus {
-  background: rgba(192, 201, 216, 0.13);
-  color: #f2f0eb;
+  background: rgba(42, 49, 64, 0.10);
+  color: #12161f;
 }
 .widget-buttons-grid button:checked,
 .widget-buttons-grid button.active {
-  background: rgba(171, 186, 207, 0.28);
-  border-color: rgba(192, 201, 216, 0.22);
-  color: #f2f0eb;
+  background: rgba(42, 49, 64, 0.14);
+  border-color: rgba(42, 49, 64, 0.20);
+  color: #12161f;
 }
 .widget-buttons-grid.tools { margin-top: 3px; margin-bottom: 10px; }
 .widget-buttons-grid.tools button { min-width: 77px; min-height: 20px; padding: 6px 8px; }
-.widget-buttons-grid.tools button label { font-size: 12px; font-weight: 700; color: #d4dce7; }
+.widget-buttons-grid.tools button label { font-size: 12px; font-weight: 700; color: #454e5e; }
 .widget-volume, .widget-backlight { padding: 0 7px; margin: 3px 0; }
 .widget-volume label, .widget-backlight label {
-  color: #d4dce7;
+  color: #454e5e;
   font-family: "Noto Sans", "Font Awesome 7 Free", sans-serif;
   font-size: 12px;
   font-weight: 700;
@@ -199,36 +201,36 @@
 }
 .control-center scale { padding: 9px 4px; }
 .control-center scale trough {
-  background: rgba(226, 229, 236, 0.13);
+  background: rgba(42, 49, 64, 0.12);
   min-height: 4px;
   border: none;
   border-radius: 4px;
 }
-.control-center scale highlight { background: #abbacf; border: none; border-radius: 4px; }
+.control-center scale highlight { background: #2a3140; border: none; border-radius: 4px; }
 .control-center scale slider {
-  background: #d8dbe1;
+  background: #fbfaf8;
   border: none;
   box-shadow: none;
   min-width: 10px;
   min-height: 10px;
   margin: -3px 0;
 }
-.widget-dnd { padding: 8px 7px; margin: 4px 0; color: #e5e7ec; font-weight: 700; }
+.widget-dnd { padding: 8px 7px; margin: 4px 0; color: #2a3140; font-weight: 700; }
 .widget-dnd > switch {
-  background: rgba(192, 201, 216, 0.12);
-  border: 1px solid rgba(226, 229, 236, 0.14);
+  background: rgba(42, 49, 64, 0.10);
+  border: 1px solid rgba(42, 49, 64, 0.12);
   border-radius: 12px;
   min-height: 20px;
   min-width: 36px;
 }
-.widget-dnd > switch:checked { background: rgba(171, 186, 207, 0.48); }
+.widget-dnd > switch:checked { background: rgba(42, 49, 64, 0.75); }
 .widget-dnd > switch slider {
-  background: #d8dbe1;
+  background: #fbfaf8;
   border: none;
   border-radius: 10px;
   box-shadow: none;
 }
 .widget-title {
   padding-top: 10px;
-  border-top: 1px solid rgba(226, 229, 236, 0.10);
+  border-top: 1px solid rgba(42, 49, 64, 0.10);
 }
