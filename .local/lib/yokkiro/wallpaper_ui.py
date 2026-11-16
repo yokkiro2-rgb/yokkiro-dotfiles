@@ -40,8 +40,8 @@ def wallpaper_entries(config_path, modified_ns, file_size):
     return tuple(entries)
 
 
-@lru_cache(maxsize=4)
-def render_wallpaper(path, modified_ns, file_size, width, height, fit_mode, scale):
+@lru_cache(maxsize=8)
+def render_wallpaper(path, modified_ns, file_size, width, height, fit_mode, scale, occupied):
     """Cache opaque pixels; drawing or moving windows never runs this blur."""
     with Image.open(path) as source:
         source = ImageOps.exif_transpose(source).convert('RGB')
@@ -56,8 +56,11 @@ def render_wallpaper(path, modified_ns, file_size, width, height, fit_mode, scal
                     image.paste(source, (x, y))
         else:
             image = ImageOps.fit(source, (width, height), Image.Resampling.LANCZOS)
-        image = image.filter(ImageFilter.GaussianBlur(4 * scale))
-        image = ImageEnhance.Brightness(image).enhance(0.87)
+        if occupied:
+            # Occupied desks get the calm blurred pass; empty desks show the
+            # sharp original where hyprpaper used to sit.
+            image = image.filter(ImageFilter.GaussianBlur(4 * scale))
+            image = ImageEnhance.Brightness(image).enhance(0.87)
     # Cairo keeps this buffer alive with the surface. RGB24 also lets the
     # compositor skip the original wallpaper hidden beneath this opaque layer.
     pixels = bytearray(image.tobytes('raw', 'BGRX' if sys.byteorder == 'little' else 'XRGB'))
@@ -125,7 +128,7 @@ class WallpaperShade(Gtk.Application):
             window.set_visual(visual)
         GtkLayerShell.init_for_window(window)
         GtkLayerShell.set_namespace(window, NAMESPACE)
-        # Above hyprpaper's BACKGROUND surface, below all normal windows.
+        # Below all normal windows; covers the compositor's own background.
         GtkLayerShell.set_layer(window, GtkLayerShell.Layer.BOTTOM)
         GtkLayerShell.set_monitor(window, monitor)
         GtkLayerShell.set_keyboard_mode(window, GtkLayerShell.KeyboardMode.NONE)
@@ -186,7 +189,7 @@ class WallpaperShade(Gtk.Application):
         self.apply_state(self.last_state)
         return GLib.SOURCE_REMOVE
 
-    def load_wallpaper(self, name, monitor):
+    def load_wallpaper(self, name, monitor, occupied):
         try:
             stat = WALLPAPER_CONFIG.stat()
             entries = wallpaper_entries(str(WALLPAPER_CONFIG), stat.st_mtime_ns, stat.st_size)
@@ -202,7 +205,7 @@ class WallpaperShade(Gtk.Application):
             scale = monitor.get_scale_factor()
             image = render_wallpaper(str(path), stat.st_mtime_ns, stat.st_size,
                                      geometry.width * scale, geometry.height * scale,
-                                     entry[2], scale)
+                                     entry[2], scale, occupied)
             self.last_error = None
             return image
         except (OSError, ValueError) as error:
@@ -222,7 +225,7 @@ class WallpaperShade(Gtk.Application):
             self.surfaces.pop(name).destroy()
         display = Gdk.Display.get_default()
         monitors = [display.get_monitor(i) for i in range(display.get_n_monitors())]
-        for name, (x, y, enabled) in states.items():
+        for name, (x, y, occupied) in states.items():
             monitor = next((m for m in monitors if (m.get_geometry().x, m.get_geometry().y) == (x, y)), None)
             if monitor is None:
                 if name in self.surfaces:
@@ -230,21 +233,16 @@ class WallpaperShade(Gtk.Application):
                 continue
             window = self.surfaces.get(name)
             if window is None:
-                if not enabled:
-                    continue
                 window = self.make_surface(monitor)
                 self.surfaces[name] = window
             GtkLayerShell.set_monitor(window, monitor)
-            if enabled:
-                image = self.load_wallpaper(name, monitor)
-                if window.wallpaper is not image:
-                    window.wallpaper = image
-                    self.mark_opaque(window)
-                    window.queue_draw()
-                if not window.get_visible():
-                    window.show_all()
-            elif window.get_visible():
-                window.hide()
+            image = self.load_wallpaper(name, monitor, occupied)
+            if window.wallpaper is not image:
+                window.wallpaper = image
+                self.mark_opaque(window)
+                window.queue_draw()
+            if not window.get_visible():
+                window.show_all()
         return True
 
 

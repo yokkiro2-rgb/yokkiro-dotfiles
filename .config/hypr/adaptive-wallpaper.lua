@@ -1,5 +1,6 @@
--- The helper draws cached, already blurred/dimmed wallpaper pixels. Bottom
--- layers cannot use Hyprland's precomputed blur, so never blur this layer live.
+-- The helper draws cached wallpaper pixels: blurred/dimmed on occupied desks,
+-- sharp on empty ones. Bottom layers cannot use Hyprland's precomputed blur,
+-- so never blur this layer live.
 hl.layer_rule({
     match = { namespace = "^yokkiro-wallpaper-shade$" },
     blur = false,
