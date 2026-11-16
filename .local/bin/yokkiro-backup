@@ -2,6 +2,9 @@
 # Save the desktop config snapshot to the private yokkiro-dotfiles repo.
 set -euo pipefail
 cd "$HOME"
+# Refresh package lists so the snapshot matches the installed system.
+pacman -Qqe > "$HOME/.config/yokkiro/pkglist.txt"
+pacman -Qqm > "$HOME/.config/yokkiro/pkglist-foreign.txt"
 if [[ -n $(git status --porcelain) ]]; then
     git add -A
     git commit -q -m "Backup: $(date '+%Y-%m-%d %H:%M')"
