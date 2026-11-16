@@ -1,0 +1,135 @@
+/* Yokkiro / Sky Blue — soft glass for Clannad wallpaper
+ * GTK3 CSS (Waybar). No blur requirement or external scripts.
+ */
+* {
+    font-family: "Noto Sans", "DejaVu Sans", "Font Awesome 7 Free", "Font Awesome 6 Free", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar {
+    background-color: rgba(226, 238, 251, 0.92);
+    color: #294c76;
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(22, 58, 99, 0.19);
+}
+
+#custom-launcher {
+    color: #5889c0;
+    font-size: 18px;
+    padding: 0 13px 0 15px;
+    margin: 3px 0;
+}
+#custom-launcher:hover { color: #245996; }
+
+#workspaces {
+    margin: 4px 0;
+}
+#workspaces button {
+    color: #6989ac;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+    border: none;
+    border-radius: 9px;
+    min-width: 20px;
+    padding: 0 7px;
+    margin-right: 3px;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+#workspaces button:hover {
+    color: #315f98;
+    background: rgba(144, 182, 226, 0.25);
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+}
+#workspaces button.active,
+#workspaces button.active:hover {
+    color: #244b7d;
+    background: rgba(143, 186, 231, 0.55);
+    background-image: none;
+    box-shadow: none;
+    font-weight: 700;
+}
+#workspaces button.urgent {
+    color: #9e4e58;
+    background: rgba(251, 191, 199, 0.52);
+}
+
+#clock {
+    color: #2c527e;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 0 17px;
+}
+
+/* Each system control sits within the same light bar,
+   without a row of separate dark capsules. */
+#network,
+#backlight,
+#pulseaudio,
+#power-profiles-daemon,
+#battery,
+#custom-notification {
+    color: #3e6694;
+    padding: 0 9px;
+    margin: 5px 0;
+    border-radius: 8px;
+    background: transparent;
+    transition: background-color 150ms ease;
+}
+#network:hover,
+#backlight:hover,
+#pulseaudio:hover,
+#power-profiles-daemon:hover,
+#battery:hover,
+#custom-notification:hover {
+    background: rgba(130, 171, 219, 0.25);
+}
+#network.disconnected,
+#network.disabled {
+    color: #b06f77;
+}
+#pulseaudio.muted {
+    color: #8399b4;
+}
+#battery.warning:not(.charging) {
+    color: #a47b38;
+}
+#battery.critical:not(.charging) {
+    color: #c35b6a;
+}
+
+#custom-notification {
+    font-size: 15px;
+}
+
+#tray {
+    padding: 0 10px 0 7px;
+    margin: 5px 7px 5px 1px;
+    border-radius: 8px;
+    background: rgba(184, 211, 242, 0.35);
+}
+#tray menu {
+    background: #ecf5ff;
+    color: #294c76;
+}
+
+tooltip {
+    background: rgba(237, 246, 255, 0.98);
+    color: #294c76;
+    border: 1px solid #b5d0ec;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(25, 64, 105, 0.14);
+}
+tooltip label {
+    color: #294c76;
+    padding: 4px;
+}

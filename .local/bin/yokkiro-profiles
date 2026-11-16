@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+if [[ ${1:-} == watch ]]; then
+    exec /usr/bin/python /home/yokkiro/.local/lib/yokkiro/comfort_backend.py
+fi
+if [[ ${1:-} == status ]]; then
+    exec /usr/bin/python /home/yokkiro/.local/lib/yokkiro/comfort_backend.py status
+fi
+exec /usr/bin/python /home/yokkiro/.local/lib/yokkiro/comfort_ui.py profiles

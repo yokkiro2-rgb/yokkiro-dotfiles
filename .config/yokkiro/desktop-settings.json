@@ -1,0 +1,7 @@
+{
+  "animations": true,
+  "blur": true,
+  "rounding": 10,
+  "gaps_in": 3,
+  "gaps_out": 2
+}

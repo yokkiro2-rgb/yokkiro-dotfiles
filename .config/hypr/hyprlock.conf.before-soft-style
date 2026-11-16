@@ -1,0 +1,60 @@
+# Yokkiro — Clannad Lock Screen
+
+general {
+    hide_cursor = true
+    grace = 0
+}
+
+background {
+    monitor =
+    path = /home/yokkiro/Pictures/wallpapers/clannadwal.png
+    blur_passes = 3
+    blur_size = 7
+    brightness = 0.55
+    vibrancy = 0.12
+}
+
+label {
+    monitor =
+    text = $TIME
+    color = rgba(240, 246, 255, 1.0)
+    font_size = 95
+    font_family = Noto Sans
+    position = 0, 100
+    halign = center
+    valign = center
+}
+
+label {
+    monitor =
+    text = yokkiro
+    color = rgba(174, 200, 236, 1.0)
+    font_size = 19
+    font_family = Noto Sans
+    position = 0, 5
+    halign = center
+    valign = center
+}
+
+input-field {
+    monitor =
+    size = 260, 55
+    outline_thickness = 2
+
+    dots_size = 0.18
+    dots_spacing = 0.3
+
+    outer_color = rgba(93, 144, 215, 0.9)
+    inner_color = rgba(17, 30, 52, 0.85)
+    font_color = rgba(235, 244, 255, 1.0)
+
+    check_color = rgba(126, 185, 255, 1.0)
+    fail_color = rgba(255, 118, 137, 1.0)
+
+    fade_on_empty = false
+    placeholder_text = <i>Введите пароль...</i>
+
+    position = 0, -105
+    halign = center
+    valign = center
+}

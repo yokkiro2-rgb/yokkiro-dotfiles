@@ -1,0 +1,32 @@
+# Yokkiro / Cold Blue
+[main]
+font=Noto Sans:size=12
+terminal=kitty
+prompt=⌕  
+placeholder=Найти приложение…
+icon-theme=Papirus
+icons-enabled=yes
+enable-mouse=yes
+lines=8
+width=36
+horizontal-pad=20
+vertical-pad=14
+inner-pad=12
+line-height=30
+
+[colors]
+background=0c1729f5
+text=c4d0e3ff
+input=e2edffff
+prompt=83b6ffff
+placeholder=66768fff
+match=a3c9ffff
+selection=223958ff
+selection-text=e2edffff
+selection-match=a3c9ffff
+border=30445fff
+
+[border]
+width=1
+radius=10
+selection-radius=6

@@ -1,0 +1,360 @@
+/* Soft Graphite styling for the power menu and passive OSD. */
+#yokkiro-power, #yokkiro-osd {
+    background: transparent;
+    color: #e2edff;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+#power-panel {
+    background: rgba(28, 33, 43, 0.74);
+    color: #d8dbe1;
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+}
+.title { font-size: 16px; font-weight: 700; }
+.hint { font-size: 11px; color: #8b9fbb; }
+#power-panel button {
+    color: #d8dbe1;
+    background: rgba(226, 229, 236, 0.045);
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    box-shadow: none;
+    text-shadow: none;
+    padding: 10px 16px;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+#power-panel button:hover, #power-panel button:focus {
+    background: rgba(171, 186, 207, 0.18);
+    border-color: rgba(192, 201, 216, 0.18);
+    color: #f2f0eb;
+    outline: none;
+}
+#power-panel .power-action { min-width: 98px; padding: 18px 10px; }
+.power-icon {
+    font-family: "Font Awesome 7 Free Solid";
+    font-size: 24px;
+    color: #c0c9d8;
+}
+#power-panel .confirm { background: rgba(171, 186, 207, 0.18); }
+#osd-panel {
+    background: rgba(28, 33, 43, 0.60);
+    border: none;
+    border-radius: 7px;
+    padding: 10px 14px;
+}
+.osd-caption { color: #d8dbe1; font-size: 11px; }
+#osd-panel progressbar { min-height: 3px; padding: 0; margin: 0; }
+#osd-panel progressbar trough {
+    background: rgba(226, 229, 236, 0.14);
+    border: none;
+    border-radius: 3px;
+    min-height: 3px;
+}
+#osd-panel progressbar progress {
+    background: #c0c9d8;
+    border: none;
+    border-radius: 3px;
+    min-height: 3px;
+}
+
+/* Window thumbnails and clipboard history. */
+#yokkiro-picker {
+    background: transparent;
+    color: #e2edff;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+#picker-panel {
+    background: rgba(12, 23, 41, 0.97);
+    border: 1px solid rgba(131, 182, 255, 0.22);
+    border-radius: 10px;
+    padding: 18px;
+}
+#picker-panel .window-card {
+    background: rgba(23, 38, 60, 0.40);
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: #c4d0e3;
+    box-shadow: none;
+    text-shadow: none;
+    padding: 5px;
+}
+#picker-panel .window-card.selected,
+#picker-panel .window-card:hover,
+#picker-panel .window-card:focus {
+    border-color: rgba(131, 182, 255, 0.75);
+    background: rgba(34, 57, 88, 0.58);
+    color: #e2edff;
+    outline: none;
+}
+#picker-panel.switcher-panel {
+    background: rgba(12, 23, 41, 0.72);
+    border-color: rgba(131, 182, 255, 0.15);
+    border-radius: 8px;
+    padding: 9px;
+}
+#picker-panel .window-title { font-size: 11px; }
+#picker-panel entry {
+    background: #17263c;
+    border: 1px solid #30445f;
+    border-radius: 6px;
+    color: #e2edff;
+    caret-color: #83b6ff;
+    padding: 6px 10px;
+    box-shadow: none;
+}
+#picker-panel entry:focus { border-color: #83b6ff; }
+#picker-panel list { background: transparent; color: #c4d0e3; }
+#picker-panel row {
+    background: transparent;
+    border-radius: 6px;
+    padding: 9px 10px;
+    margin: 2px 0;
+}
+#picker-panel row:selected,
+#picker-panel row:hover { background: #223958; color: #e2edff; }
+#picker-panel scrollbar { background: transparent; }
+#picker-panel scrollbar slider {
+    background: #405f86;
+    border: none;
+    min-width: 4px;
+    min-height: 4px;
+    border-radius: 3px;
+}
+
+/* Quiet, translucent clipboard: only the search line and stored entries. */
+#picker-panel.clipboard-panel {
+    background: rgba(28, 33, 43, 0.74);
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    border-radius: 10px;
+    padding: 12px;
+    color: #e7e5e0;
+    font-size: 12px;
+}
+#picker-panel.clipboard-panel entry {
+    background: rgba(232, 235, 242, 0.055);
+    border: 1px solid rgba(226, 229, 236, 0.10);
+    border-radius: 6px;
+    color: #e7e5e0;
+    caret-color: #c0c9d8;
+    min-height: 0;
+    padding: 5px 8px;
+}
+#picker-panel.clipboard-panel entry:focus {
+    border-color: rgba(192, 201, 216, 0.32);
+}
+#picker-panel.clipboard-panel list { color: #d8dbe1; }
+#picker-panel.clipboard-panel row {
+    padding: 8px 9px;
+    margin: 1px 0;
+    outline: none;
+}
+#picker-panel.clipboard-panel row:hover {
+    background: rgba(192, 201, 216, 0.09);
+    color: #f2f0eb;
+}
+#picker-panel.clipboard-panel row:selected {
+    background: rgba(171, 186, 207, 0.18);
+    color: #f2f0eb;
+}
+#picker-panel.clipboard-panel scrollbar slider {
+    background: rgba(192, 201, 216, 0.30);
+}
+
+/* Compact Win+X settings menu. */
+#yokkiro-quickmenu {
+    background: transparent;
+    color: #d8dbe1;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+#quick-menu-panel {
+    background: rgba(28, 33, 43, 0.74);
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    border-radius: 10px;
+    padding: 7px;
+}
+#quick-menu-panel button {
+    min-width: 210px;
+    padding: 11px 13px;
+    background: transparent;
+    background-image: none;
+    color: #d8dbe1;
+    border: none;
+    border-radius: 6px;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+    transition: background-color 120ms ease;
+}
+#quick-menu-panel button:hover,
+#quick-menu-panel button:focus {
+    background: rgba(171, 186, 207, 0.18);
+    color: #f2f0eb;
+}
+#quick-menu-panel image { color: #c0c9d8; }
+
+/* A small calendar directly below Waybar's clock. */
+#yokkiro-calendar {
+    background: transparent;
+    color: #d8dbe1;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 12px;
+}
+#calendar-panel {
+    background: rgba(28, 33, 43, 0.74);
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    border-radius: 10px;
+    padding: 12px;
+}
+#calendar-panel calendar {
+    background: transparent;
+    color: #d8dbe1;
+    border: none;
+    padding: 5px;
+}
+#calendar-panel calendar.header {
+    color: #f2f0eb;
+    background: transparent;
+    border: none;
+}
+#calendar-panel calendar.button { color: #c0c9d8; }
+#calendar-panel calendar.button:hover { color: #f2f0eb; }
+#calendar-panel calendar.highlight { color: #a5acb8; }
+#calendar-panel calendar:indeterminate { color: #737c8a; }
+#calendar-panel calendar:selected {
+    background: rgba(171, 186, 207, 0.28);
+    color: #f2f0eb;
+    border-radius: 5px;
+}
+
+/* Laptop profiles and audio controls. */
+#yokkiro-controls {
+    background: transparent;
+    color: #d8dbe1;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 12px;
+}
+#control-panel {
+    background: rgba(28, 33, 43, 0.86);
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    border-radius: 10px;
+    padding: 12px;
+}
+#control-panel .control-title { color: #f2f0eb; font-size: 14px; font-weight: 600; }
+#control-panel .control-section { color: #c0c9d8; font-size: 11px; font-weight: 600; }
+#control-panel .control-muted, #control-panel .control-status { color: #a5acb8; font-size: 11px; }
+#control-panel .control-status { margin: 0; }
+#control-panel button, #control-panel combobox button {
+    background: rgba(192, 201, 216, 0.06);
+    background-image: none;
+    color: #d8dbe1;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 5px 8px;
+    min-height: 0;
+    min-width: 0;
+    box-shadow: none;
+    text-shadow: none;
+}
+#control-panel button:hover, #control-panel button:focus, #control-panel button.control-selected {
+    background: rgba(171, 186, 207, 0.18);
+    border-color: rgba(226, 229, 236, 0.14);
+    color: #f2f0eb;
+    outline: none;
+}
+#control-panel button:disabled { color: #6d7482; background: transparent; }
+#control-panel scale { padding: 5px 0; }
+#control-panel scale trough {
+    background: rgba(226, 229, 236, 0.13);
+    min-height: 3px;
+    border: none;
+    border-radius: 3px;
+}
+#control-panel scale highlight { background: #abbacf; border: none; border-radius: 3px; }
+#control-panel scale slider {
+    background: #d8dbe1;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    min-height: 10px;
+    min-width: 10px;
+    margin: -4px 0;
+}
+#control-panel switch {
+    background: rgba(192, 201, 216, 0.12);
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    border-radius: 12px;
+    min-height: 20px;
+}
+#control-panel switch:checked { background: rgba(171, 186, 207, 0.40); }
+#control-panel switch slider { background: #d8dbe1; border: none; box-shadow: none; border-radius: 10px; }
+#control-panel scrolledwindow, #control-panel viewport { background: transparent; border: none; }
+#yokkiro-controls menu {
+    background: rgba(28, 33, 43, 0.97);
+    color: #d8dbe1;
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    padding: 4px;
+}
+#yokkiro-controls menuitem { padding: 6px 8px; }
+#yokkiro-controls menuitem:hover { background: rgba(171, 186, 207, 0.18); }
+
+/* Compact shortcut reference. */
+#yokkiro-hotkeys {
+    background: transparent;
+    color: #d8dbe1;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 12px;
+}
+#hotkeys-panel {
+    background: rgba(28, 33, 43, 0.82);
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    border-radius: 10px;
+    padding: 12px;
+}
+#hotkeys-panel .hotkeys-title { color: #f2f0eb; font-size: 13px; font-weight: 600; }
+#hotkeys-panel .hotkeys-hint { color: #a5acb8; font-size: 11px; }
+#hotkeys-panel button {
+    background: transparent;
+    background-image: none;
+    color: #a5acb8;
+    border: none;
+    box-shadow: none;
+    text-shadow: none;
+    border-radius: 5px;
+    min-width: 18px;
+    min-height: 18px;
+    padding: 1px 3px;
+}
+#hotkeys-panel button:hover { background: rgba(192, 201, 216, 0.09); color: #f2f0eb; }
+#hotkeys-panel entry {
+    background: rgba(192, 201, 216, 0.05);
+    color: #d8dbe1;
+    caret-color: #c0c9d8;
+    border: 1px solid rgba(226, 229, 236, 0.10);
+    border-radius: 6px;
+    padding: 5px 8px;
+    min-height: 0;
+    box-shadow: none;
+}
+#hotkeys-panel entry:focus { border-color: rgba(192, 201, 216, 0.28); }
+#hotkeys-panel .hotkeys-section { color: #a5acb8; font-size: 10px; margin: 9px 0 3px; }
+#hotkeys-panel .hotkey-row { padding: 5px 0; }
+#hotkeys-panel .hotkey-keys {
+    color: #c0c9d8;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 11px;
+}
+#hotkeys-panel scrolledwindow, #hotkeys-panel viewport { background: transparent; border: none; }
+#hotkeys-panel scrollbar { background: transparent; }
+#hotkeys-panel scrollbar slider {
+    background: rgba(192, 201, 216, 0.25);
+    border: none;
+    min-width: 3px;
+    min-height: 20px;
+    margin: 0 0 0 5px;
+}

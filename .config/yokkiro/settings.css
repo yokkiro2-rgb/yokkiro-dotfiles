@@ -1,0 +1,158 @@
+/* Soft Graphite — readable weights, compact cards, no compositor effects. */
+#yokkiro-settings {
+    background: transparent;
+    color: #e5e7ec;
+    font-family: "Noto Sans", "DejaVu Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+#settings-panel {
+    background: rgba(28, 33, 43, 0.97);
+    border: 1px solid rgba(226, 229, 236, 0.18);
+    border-radius: 10px;
+}
+#settings-panel .settings-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(226, 229, 236, 0.10);
+}
+#settings-panel .settings-title { font-size: 18px; font-weight: 700; color: #f2f0eb; }
+#settings-panel .settings-brand { font-size: 11px; color: #bfc5d0; }
+#settings-navigation {
+    background: rgba(16, 20, 28, 0.22);
+    border-right: 1px solid rgba(226, 229, 236, 0.10);
+}
+#settings-sidebar {
+    background: transparent;
+    color: #c4cad4;
+    padding: 10px 7px;
+    min-width: 172px;
+}
+#settings-sidebar row {
+    padding: 10px;
+    margin: 2px 0;
+    border-radius: 6px;
+    outline: none;
+    font-weight: 700;
+}
+#settings-sidebar row:hover { background: rgba(192, 201, 216, 0.07); color: #f2f0eb; }
+#settings-sidebar row:selected { background: rgba(171, 186, 207, 0.22); color: #f2f0eb; }
+#settings-sidebar image { color: #c0c9d8; }
+#settings-panel .sidebar-help { margin: 0 8px; font-size: 11px; }
+#settings-panel .settings-page { padding: 16px 18px; }
+#settings-panel .settings-page-title { font-size: 21px; font-weight: 700; color: #f2f0eb; margin-bottom: 2px; }
+#settings-panel .settings-section { color: #e0e5ed; font-weight: 700; font-size: 14px; }
+#settings-panel .settings-row-title { color: #e5e7ec; font-weight: 700; }
+#settings-panel .settings-muted { color: #bcc4d0; font-size: 12px; font-weight: 500; }
+#settings-panel .settings-note { color: #aeb8c6; font-size: 11px; font-weight: 500; }
+#settings-panel .settings-row { padding: 3px 0; }
+#settings-panel .settings-card, #settings-panel .settings-hero {
+    padding: 10px;
+    background: rgba(192, 201, 216, 0.035);
+    border: 1px solid rgba(226, 229, 236, 0.10);
+    border-radius: 8px;
+}
+#settings-panel .settings-card > .settings-row + .settings-row {
+    border-top: 1px solid rgba(226, 229, 236, 0.07);
+    padding-top: 9px;
+}
+#settings-panel .settings-footer {
+    padding: 10px 14px;
+    border-top: 1px solid rgba(226, 229, 236, 0.10);
+}
+#settings-panel .error { color: #e3aeb2; }
+#settings-panel .check-state { font-size: 11px; font-weight: 700; }
+#settings-panel .check-state.ok { color: #b9d1bc; }
+#settings-panel .check-state.warning { color: #e0c49d; }
+#settings-panel .check-state.error { color: #e3aeb2; }
+#settings-panel button, #settings-panel combobox button, #yokkiro-wifi-password button {
+    background: rgba(192, 201, 216, 0.06);
+    background-image: none;
+    color: #e5e7ec;
+    border: 1px solid rgba(226, 229, 236, 0.07);
+    border-radius: 6px;
+    padding: 7px 10px;
+    min-width: 0;
+    min-height: 0;
+    font-weight: 700;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+    transition: background-color 100ms ease;
+}
+#settings-panel button:hover, #settings-panel button:focus {
+    background: rgba(171, 186, 207, 0.16);
+    border-color: rgba(226, 229, 236, 0.12);
+    color: #f2f0eb;
+}
+#settings-panel button:disabled { color: #929cab; }
+#settings-panel button.selected:disabled { color: #e5e7ec; background: rgba(171, 186, 207, 0.18); }
+#settings-panel button.close { background: transparent; font-size: 20px; padding: 0 7px; }
+#settings-panel button.close:hover { background: rgba(192, 201, 216, 0.09); }
+#settings-panel button.settings-link { padding: 10px 13px; }
+#settings-panel .settings-arrow { color: #a5acb8; font-size: 19px; }
+#settings-panel .network-row { padding: 9px 12px; }
+#settings-panel .network-address { font-family: "DejaVu Sans Mono", monospace; font-size: 12px; }
+#settings-panel scale { padding: 8px 0; }
+#settings-panel scale trough {
+    background: rgba(226, 229, 236, 0.13);
+    min-height: 4px;
+    border: none;
+    border-radius: 3px;
+}
+#settings-panel scale highlight { background: #abbacf; border: none; border-radius: 3px; }
+#settings-panel scale slider {
+    background: #e5e7ec;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    min-height: 10px;
+    min-width: 10px;
+    margin: -4px 0;
+}
+#settings-panel switch {
+    background: rgba(192, 201, 216, 0.14);
+    border: 1px solid rgba(226, 229, 236, 0.18);
+    border-radius: 12px;
+    min-height: 20px;
+    min-width: 36px;
+}
+#settings-panel switch:checked { background: rgba(171, 186, 207, 0.55); }
+#settings-panel switch slider {
+    background: #e5e7ec;
+    border: none;
+    box-shadow: none;
+    border-radius: 10px;
+}
+#settings-panel scrolledwindow, #settings-panel viewport { background: transparent; border: none; }
+#settings-panel scrollbar { background: transparent; }
+#settings-panel scrollbar slider {
+    background: rgba(192, 201, 216, 0.25);
+    border: none;
+    min-width: 4px;
+    min-height: 20px;
+    margin: 0 2px;
+}
+#settings-panel .settings-command {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 11px;
+    color: #e0e5ed;
+    padding: 12px;
+    background: rgba(192, 201, 216, 0.05);
+    border-radius: 6px;
+}
+#yokkiro-settings menu, #yokkiro-wifi-password {
+    background: #1c212b;
+    color: #e5e7ec;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+#yokkiro-settings menuitem { padding: 7px 10px; }
+#yokkiro-settings menuitem:hover { background: rgba(171, 186, 207, 0.18); }
+#yokkiro-wifi-password entry {
+    background: rgba(192, 201, 216, 0.07);
+    color: #f2f0eb;
+    caret-color: #c0c9d8;
+    border: 1px solid rgba(226, 229, 236, 0.18);
+    box-shadow: none;
+}

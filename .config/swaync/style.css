@@ -1,0 +1,234 @@
+/* Yokkiro / Soft Graphite — the same surface and colors as Waybar. */
+:root {
+  --cc-bg: rgba(28, 33, 43, 0.96);
+  --noti-border-color: rgba(226, 229, 236, 0.14);
+  --noti-bg: 28, 33, 43;
+  --noti-bg-alpha: 0.90;
+  --noti-bg-darker: rgba(28, 33, 43, 0.92);
+  --noti-bg-hover: rgba(171, 186, 207, 0.09);
+  --noti-bg-focus: rgba(171, 186, 207, 0.09);
+  --noti-close-bg: transparent;
+  --noti-close-bg-hover: rgba(192, 201, 216, 0.12);
+  --text-color: #f2f0eb;
+  --text-color-disabled: #a5acb8;
+  --bg-selected: #c0c9d8;
+  --border: 1px solid var(--noti-border-color);
+  --border-radius: 10px;
+  --notification-icon-size: 28px;
+  --notification-app-icon-size: 12px;
+  --notification-group-icon-size: 18px;
+  --notification-shadow: none;
+  --font-size-body: 13px;
+  --font-size-summary: 14px;
+  --hover-transition: background 120ms ease;
+  /* Upstream 0.12 still consumes the legacy misspelled aliases. */
+  --hover-tranistion: var(--hover-transition);
+  --group-collapse-transition: opacity 140ms ease;
+  --group-collapse-tranistion: var(--group-collapse-transition);
+}
+
+* {
+  font-family: "Noto Sans", "DejaVu Sans", "Font Awesome 7 Free", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.control-center {
+  background: var(--cc-bg);
+  border: var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 0;
+  box-shadow: none;
+}
+.control-center .control-center-list-placeholder {
+  color: #bcc4d0;
+  opacity: 1;
+  font-size: 13px;
+  min-height: 0;
+  padding: 14px 8px;
+}
+.widget { margin: 0; padding: 4px 6px; min-height: 0; }
+.widget-title > label {
+  color: #e5e7ec;
+  font-size: 14px;
+  font-weight: 700;
+}
+.widget-title > button {
+  background: transparent;
+  color: #bcc4d0;
+  border: none;
+  box-shadow: none;
+  min-height: 0;
+  min-width: 0;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.widget-title > button:hover {
+  background: rgba(192, 201, 216, 0.09);
+  color: #f2f0eb;
+}
+.widget-title > button label { font-size: 12px; font-weight: 700; }
+
+.notification-row .notification-background { padding: 4px 6px; }
+.notification-row .notification-background .notification {
+  border: var(--border);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 7px 8px;
+  min-height: 0;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+  margin: 2px 6px 2px 0;
+  border-radius: 6px;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .app-icon {
+  margin: 2px;
+  -gtk-icon-shadow: none;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f2f0eb;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  font-size: 13px;
+  font-weight: 500;
+  color: #d8dde5;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  font-size: 11px;
+  font-weight: 600;
+  color: #b5bfcd;
+  margin-right: 20px;
+}
+/* The center already has a translucent surface; avoid two opaque layers. */
+.control-center .notification-row .notification-background { padding: 3px 2px; }
+.control-center .notification-row .notification-background .notification {
+  background: rgba(192, 201, 216, 0.035);
+  border-color: rgba(226, 229, 236, 0.09);
+}
+.notification-row .notification-background .notification.critical {
+  border-color: rgba(212, 161, 165, 0.55);
+}
+.notification-group.collapsed .notification-row .notification {
+  background-color: rgba(28, 33, 43, 0.88);
+}
+.notification-row .notification-background .notification .notification-alt-actions { padding: 2px 4px 4px; }
+.notification-row .notification-background .notification .notification-action { margin: 2px; }
+.notification-action > button {
+  background: rgba(192, 201, 216, 0.06);
+  color: #d8dbe1;
+  border: none;
+  border-radius: 6px;
+  min-height: 0;
+  padding: 4px 8px;
+  box-shadow: none;
+}
+.notification-action > button:hover { background: rgba(192, 201, 216, 0.12); color: #f2f0eb; }
+.close-button {
+  background: transparent;
+  color: #a5acb8;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin-top: 7px;
+  margin-right: 8px;
+  border-radius: 5px;
+}
+.close-button:hover { color: #f2f0eb; background: rgba(192, 201, 216, 0.12); }
+.notification-group .notification-group-headers { margin: 2px 6px; }
+.notification-group .notification-group-headers .notification-group-header {
+  font-size: 12px;
+  color: #bcc4d0;
+}
+
+/* Quick controls live in SwayNC itself, not a second desktop shell. */
+.widget-label.control-heading { margin: 2px 4px 8px; }
+.widget-label.control-heading > label {
+  color: #f2f0eb;
+  font-size: 17px;
+  font-weight: 700;
+}
+.widget-buttons-grid { padding: 0; margin: 0 0 8px; }
+.widget-buttons-grid flowboxchild { padding: 3px; }
+.widget-buttons-grid button {
+  background: rgba(192, 201, 216, 0.065);
+  background-image: none;
+  color: #e5e7ec;
+  border: 1px solid rgba(226, 229, 236, 0.07);
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 30px;
+  box-shadow: none;
+  text-shadow: none;
+  outline: none;
+  transition: background-color 100ms ease;
+}
+.widget-buttons-grid button label {
+  font-family: "Noto Sans", "Font Awesome 7 Free", "Font Awesome 7 Brands", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+.widget-buttons-grid.connectivity button { min-width: 132px; }
+.widget-buttons-grid button:hover,
+.widget-buttons-grid button:focus {
+  background: rgba(192, 201, 216, 0.13);
+  color: #f2f0eb;
+}
+.widget-buttons-grid button:checked,
+.widget-buttons-grid button.active {
+  background: rgba(171, 186, 207, 0.28);
+  border-color: rgba(192, 201, 216, 0.22);
+  color: #f2f0eb;
+}
+.widget-buttons-grid.tools { margin-top: 3px; margin-bottom: 10px; }
+.widget-buttons-grid.tools button { min-width: 77px; min-height: 20px; padding: 6px 8px; }
+.widget-buttons-grid.tools button label { font-size: 12px; font-weight: 700; color: #d4dce7; }
+.widget-volume, .widget-backlight { padding: 0 7px; margin: 3px 0; }
+.widget-volume label, .widget-backlight label {
+  color: #d4dce7;
+  font-family: "Noto Sans", "Font Awesome 7 Free", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 96px;
+}
+.control-center scale { padding: 9px 4px; }
+.control-center scale trough {
+  background: rgba(226, 229, 236, 0.13);
+  min-height: 4px;
+  border: none;
+  border-radius: 4px;
+}
+.control-center scale highlight { background: #abbacf; border: none; border-radius: 4px; }
+.control-center scale slider {
+  background: #d8dbe1;
+  border: none;
+  box-shadow: none;
+  min-width: 10px;
+  min-height: 10px;
+  margin: -3px 0;
+}
+.widget-dnd { padding: 8px 7px; margin: 4px 0; color: #e5e7ec; font-weight: 700; }
+.widget-dnd > switch {
+  background: rgba(192, 201, 216, 0.12);
+  border: 1px solid rgba(226, 229, 236, 0.14);
+  border-radius: 12px;
+  min-height: 20px;
+  min-width: 36px;
+}
+.widget-dnd > switch:checked { background: rgba(171, 186, 207, 0.48); }
+.widget-dnd > switch slider {
+  background: #d8dbe1;
+  border: none;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.widget-title {
+  padding-top: 10px;
+  border-top: 1px solid rgba(226, 229, 236, 0.10);
+}

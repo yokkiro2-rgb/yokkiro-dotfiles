@@ -1,0 +1,176 @@
+/* Soft Graphite — navigation / time / app, control and laptop groups. */
+* {
+    font-family: "Noto Sans", "DejaVu Sans", "Font Awesome 7 Free", "Font Awesome 7 Brands", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: #e0e5ed;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.modules-left,
+.modules-center,
+#apps,
+#controls,
+#laptop,
+#language,
+#custom-notification {
+    background: rgba(28, 33, 43, 0.88);
+    border: 1px solid rgba(226, 229, 236, 0.16);
+    border-radius: 10px;
+}
+.modules-left { padding: 0 6px 0 2px; }
+.modules-center { padding: 0 3px; }
+.modules-right { background: transparent; padding: 0; }
+#controls, #laptop { padding: 0 3px; }
+#apps { padding: 0 2px; }
+#apps.expanded { background: rgba(28, 33, 43, 0.96); }
+
+#custom-launcher {
+    color: #c0c9d8;
+    font-size: 18px;
+    padding: 0 11px;
+    margin: 4px 0;
+    border-right: 1px solid rgba(226, 229, 236, 0.13);
+}
+#custom-launcher:hover { color: #f2f0eb; }
+
+#workspaces { margin: 4px 0; padding: 0 1px; }
+#workspaces button {
+    color: #b8c1cf;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+    border: none;
+    border-radius: 6px;
+    min-width: 22px;
+    padding: 0 6px;
+    margin: 0 2px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+#workspaces button.empty { color: #8792a3; }
+#workspaces button:hover {
+    color: #f2f0eb;
+    background: rgba(192, 201, 216, 0.09);
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+}
+#workspaces button.active,
+#workspaces button.active:hover {
+    color: #202632;
+    background: #bdc8d9;
+    font-weight: 700;
+}
+#workspaces button.urgent {
+    color: #d4a1a5;
+    background: rgba(193, 139, 135, 0.16);
+}
+
+#clock {
+    color: #f2f0eb;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 14px;
+}
+
+#temperature {
+    color: #aeb9ca;
+    font-size: 12px;
+    padding: 0 8px;
+    margin: 8px 0;
+    border-right: 1px solid rgba(226, 229, 236, 0.12);
+}
+#temperature.warning { color: #c7b493; }
+#temperature.critical { color: #d4a1a5; }
+
+/* Separate semantic groups; children have hover feedback, not nested pills. */
+#network,
+#backlight,
+#pulseaudio,
+#custom-laptop-profile,
+#battery {
+    color: #dce2eb;
+    padding: 0 8px;
+    margin: 4px 0;
+    border-radius: 6px;
+    background: transparent;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+#language {
+    color: #bdc7d6;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 10px;
+    min-width: 18px;
+}
+#network:hover,
+#backlight:hover,
+#pulseaudio:hover,
+#custom-laptop-profile:hover,
+#battery:hover {
+    color: #f2f0eb;
+    background: rgba(192, 201, 216, 0.09);
+}
+#network.disconnected,
+#network.disabled { color: #c89c9c; }
+#pulseaudio.muted { color: #9ba6b7; }
+#battery.charging,
+#battery.plugged { color: #b5c6b7; }
+#battery.warning:not(.charging):not(.plugged) { color: #c7b493; }
+#battery.critical:not(.charging):not(.plugged) { color: #d4a1a5; }
+#custom-notification {
+    color: #dfe7f2;
+    background: rgba(72, 85, 107, 0.58);
+    font-size: 15px;
+    padding: 0 10px;
+    min-width: 18px;
+}
+#custom-notification:hover {
+    color: #ffffff;
+    background: rgba(104, 122, 151, 0.55);
+}
+
+#custom-tray-toggle {
+    color: #b9c5d6;
+    font-size: 20px;
+    padding: 0 8px;
+}
+#custom-tray-toggle:hover { color: #f2f0eb; }
+
+#tray {
+    padding: 0 8px 0 3px;
+    margin: 4px 0;
+    background: transparent;
+}
+#tray menu {
+    background: rgba(28, 33, 43, 0.98);
+    color: #f2f0eb;
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    border-radius: 8px;
+    padding: 5px;
+}
+#tray menu menuitem:hover {
+    background: rgba(171, 186, 207, 0.18);
+    border-radius: 5px;
+}
+
+tooltip {
+    background: rgba(28, 33, 43, 0.98);
+    color: #f2f0eb;
+    border: 1px solid rgba(226, 229, 236, 0.14);
+    border-radius: 8px;
+}
+tooltip label { color: #f2f0eb; padding: 5px; }

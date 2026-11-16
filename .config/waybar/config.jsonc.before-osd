@@ -1,0 +1,130 @@
+{
+  // Yokkiro / Cold Blue — three separate Waybar islands
+  // Lightweight: no polling scripts; SwayNC pushes notification changes.
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "margin-top": 8,
+  "margin-left": 12,
+  "margin-right": 12,
+  "spacing": 2,
+  "fixed-center": true,
+  "reload_style_on_change": true,
+
+  "modules-left": ["custom/launcher", "hyprland/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "hyprland/language",
+    "network",
+    "backlight",
+    "pulseaudio",
+    "power-profiles-daemon",
+    "battery",
+    "custom/notification",
+    "tray"
+  ],
+
+"hyprland/language": {
+    "keyboard-name": "at-translated-set-2-keyboard",
+    "format": "{short}",
+    "tooltip": false
+},
+
+  "custom/launcher": {
+    "format": "◆",
+    "tooltip-format": "Открыть меню приложений (Win + Space)",
+    "on-click": "fuzzel"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "on-click": "activate",
+    "sort-by-number": true
+  },
+
+  "clock": {
+    "format": "{:%H:%M}",
+    "format-alt": "{:%a, %d.%m · %H:%M}",
+    "tooltip-format": "{:%A, %d %B %Y}"
+  },
+
+  "network": {
+    "format-wifi": "",
+    "format-ethernet": "",
+    "format-linked": "",
+    "format-disconnected": "",
+    "format-disabled": "",
+    "tooltip-format-wifi": "Wi-Fi: {essid}\nСигнал: {signalStrength}%\nIP: {ipaddr}",
+    "tooltip-format-ethernet": "Ethernet: {ifname}\nIP: {ipaddr}",
+    "tooltip-format-disconnected": "Сеть отключена",
+    "on-click": "kitty -e nmtui"
+  },
+
+  "backlight": {
+    "format": "☀  {percent}%",
+    "tooltip-format": "Яркость: {percent}%\nКолёсико: ±5%",
+    "on-scroll-up": "brightnessctl set 5%+",
+    "on-scroll-down": "brightnessctl set 5%-"
+  },
+
+  "pulseaudio": {
+    "format": "{icon}  {volume}%",
+    "format-muted": "  выкл",
+    "format-icons": {
+      "headphone": "",
+      "headset": "",
+      "default": ["", "", ""]
+    },
+    "tooltip-format": "Громкость: {volume}%\nЛКМ: микшер · ПКМ: вкл/выкл звук",
+    "on-click": "pavucontrol",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "scroll-step": 5
+  },
+
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "Профиль питания: {profile}\nЛКМ: переключить",
+    "format-icons": {
+      "performance": "",
+      "balanced": "",
+      "power-saver": ""
+    }
+  },
+
+  "battery": {
+    "format": "{icon}  {capacity}%",
+    "format-charging": "  {capacity}%",
+    "format-plugged": "  {capacity}%",
+    "format-full": "  {capacity}%",
+    "format-icons": ["", "", "", "", ""],
+    "tooltip-format": "Аккумулятор: {capacity}%",
+    "states": { "warning": 25, "critical": 12 }
+  },
+
+  "custom/notification": {
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "",
+      "none": "",
+      "dnd-notification": "",
+      "dnd-none": "",
+      "inhibited-notification": "",
+      "inhibited-none": "",
+      "dnd-inhibited-notification": "",
+      "dnd-inhibited-none": ""
+    },
+    "return-type": "json",
+    "exec-if": "command -v swaync-client",
+    "exec": "swaync-client --subscribe-waybar",
+    "exec-on-event": false,
+    "on-click": "swaync-client --toggle-panel",
+    "on-click-right": "swaync-client --toggle-dnd",
+    "tooltip": true,
+    "escape": true
+  },
+
+  "tray": {
+    "icon-size": 15,
+    "spacing": 7
+  }
+}

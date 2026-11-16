@@ -1,0 +1,110 @@
+"""Read-only contracts for the Soft Graphite Waybar layout."""
+import json
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path.home() / '.config/waybar'
+BIN = str(Path.home() / '.local/bin') + '/'
+
+
+def no_duplicate_keys(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError('Duplicate config key: ' + key)
+        value[key] = item
+    return value
+
+
+def configuration():
+    content = '\n'.join(line for line in (ROOT / 'config.jsonc').read_text().splitlines()
+                        if not re.match(r'^\s*//', line))
+    return json.loads(content, object_pairs_hook=no_duplicate_keys)
+
+
+def flattened(config, names, parents=()):
+    result = []
+    for name in names:
+        if name.startswith('group/'):
+            if name in parents:
+                raise ValueError('Recursive module group')
+            result.extend(flattened(config, config[name]['modules'], (*parents, name)))
+        else:
+            result.append(name)
+    return result
+
+
+class WaybarLayoutTests(unittest.TestCase):
+    def setUp(self):
+        self.config = configuration()
+
+    def test_navigation_and_clock_have_distinct_positions(self):
+        self.assertEqual(self.config['modules-left'], ['custom/launcher', 'hyprland/workspaces'])
+        self.assertEqual(self.config['modules-center'], ['clock'])
+        self.assertEqual(self.config['modules-right'][-1], 'custom/notification')
+
+    def test_no_original_module_is_lost_or_duplicated(self):
+        modules = flattened(self.config, sum((self.config['modules-' + side]
+                                             for side in ['left', 'center', 'right']), []))
+        self.assertEqual(len(modules), len(set(modules)))
+        self.assertEqual(set(modules), {
+            'custom/launcher', 'hyprland/workspaces', 'clock', 'hyprland/language',
+            'network', 'backlight', 'pulseaudio', 'temperature', 'custom/laptop-profile',
+            'battery', 'custom/notification', 'tray', 'custom/tray-toggle'})
+
+    def test_groups_are_horizontal_and_semantic(self):
+        self.assertEqual(self.config['group/controls']['modules'],
+                         ['network', 'pulseaudio', 'backlight'])
+        self.assertEqual(self.config['group/laptop']['modules'],
+                         ['temperature', 'custom/laptop-profile', 'battery'])
+        for name in ['group/apps', 'group/controls', 'group/laptop']:
+            self.assertEqual(self.config[name]['orientation'], 'horizontal')
+
+    def test_tray_is_reachable_without_hiding_any_app(self):
+        group = self.config['group/apps']
+        self.assertEqual(group['modules'], ['custom/tray-toggle', 'tray'])
+        self.assertTrue(group['drawer']['click-to-reveal'])
+        self.assertNotIn('ignored-icons', self.config['tray'])
+        self.assertNotIn('exec', self.config['custom/tray-toggle'])
+
+    def test_streams_are_not_replaced_with_polling_scripts(self):
+        for name in ['custom/laptop-profile', 'custom/notification']:
+            module = self.config[name]
+            self.assertNotIn('interval', module)
+            self.assertFalse(module['exec-on-event'])
+        self.assertEqual(self.config['custom/laptop-profile']['exec'],
+                         BIN + 'yokkiro-profiles status')
+        self.assertEqual(self.config['custom/notification']['exec'],
+                         'swaync-client --subscribe-waybar')
+
+    def test_audio_brightness_and_notification_actions_remain_available(self):
+        expected = {
+            ('pulseaudio', 'on-click'): BIN + 'yokkiro-audio',
+            ('pulseaudio', 'on-click-middle'): 'pavucontrol',
+            ('pulseaudio', 'on-click-right'): BIN + 'yokkiro-osd volume mute',
+            ('pulseaudio', 'on-scroll-up'): BIN + 'yokkiro-osd volume up',
+            ('pulseaudio', 'on-scroll-down'): BIN + 'yokkiro-osd volume down',
+            ('backlight', 'on-scroll-up'): BIN + 'yokkiro-osd brightness up',
+            ('backlight', 'on-scroll-down'): BIN + 'yokkiro-osd brightness down',
+            ('network', 'on-click'): BIN + 'yokkiro-settings wifi',
+            ('network', 'on-click-right'): 'nm-connection-editor',
+            ('clock', 'on-click'): BIN + 'yokkiro-calendar',
+            ('custom/notification', 'on-click'): 'swaync-client --toggle-panel',
+            ('custom/notification', 'on-click-right'): 'swaync-client --toggle-dnd',
+        }
+        for (module, event), command in expected.items():
+            self.assertEqual(self.config[module][event], command)
+
+    def test_clock_reuses_one_chrono_argument_for_both_fields(self):
+        placeholders = re.findall(r'\{([^{}]+)\}', self.config['clock']['format'])
+        self.assertTrue(all(item.startswith('0:') for item in placeholders))
+        self.assertEqual(len(placeholders), 2)
+
+    def test_panel_reserved_height_and_sensor_rate_are_preserved(self):
+        self.assertEqual(self.config['height'] + self.config['margin-top'], 44)
+        self.assertEqual(self.config['temperature']['interval'], 5)
+
+
+if __name__ == '__main__':
+    unittest.main()

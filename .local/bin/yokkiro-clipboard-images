@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# flock prevents duplicate image watchers after repeated menu launches.
+exec flock -n "${XDG_RUNTIME_DIR:?}/yokkiro-clipboard-images.lock" \
+    wl-paste --type image --watch cliphist store

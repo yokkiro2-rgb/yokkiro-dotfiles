@@ -1,0 +1,113 @@
+/* Shared Cold Blue styling for the power menu and passive OSD. */
+#yokkiro-power, #yokkiro-osd {
+    background: transparent;
+    color: #e2edff;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+#power-panel, #osd-panel {
+    background: rgba(12, 23, 41, 0.96);
+    border: 1px solid rgba(131, 182, 255, 0.22);
+    border-radius: 10px;
+    padding: 20px;
+}
+.title { font-size: 16px; font-weight: 700; }
+.hint { font-size: 11px; color: #8b9fbb; }
+#power-panel button {
+    color: #c4d0e3;
+    background: #17263c;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    box-shadow: none;
+    text-shadow: none;
+    padding: 10px 16px;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+#power-panel button:hover, #power-panel button:focus {
+    background: #223958;
+    border-color: #405f86;
+    color: #e2edff;
+    outline: none;
+}
+#power-panel .power-action { min-width: 98px; padding: 20px 10px; }
+.power-icon, .osd-icon {
+    font-family: "Font Awesome 7 Free Solid";
+    font-size: 27px;
+    color: #83b6ff;
+}
+#power-panel .confirm { background: #304967; }
+#osd-panel { padding: 14px 18px; }
+.osd-icon { font-size: 22px; min-width: 28px; }
+.osd-caption { color: #8b9fbb; font-size: 11px; }
+#osd-panel progressbar trough {
+    background: #263b57;
+    border: none;
+    border-radius: 3px;
+    min-height: 5px;
+}
+#osd-panel progressbar progress {
+    background: #83b6ff;
+    border: none;
+    border-radius: 3px;
+    min-height: 5px;
+}
+
+/* Window thumbnails and clipboard history. */
+#yokkiro-picker {
+    background: transparent;
+    color: #e2edff;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+#picker-panel {
+    background: rgba(12, 23, 41, 0.97);
+    border: 1px solid rgba(131, 182, 255, 0.22);
+    border-radius: 10px;
+    padding: 18px;
+}
+#picker-panel .window-card {
+    background: #17263c;
+    background-image: none;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    color: #c4d0e3;
+    box-shadow: none;
+    text-shadow: none;
+    padding: 8px;
+}
+#picker-panel .window-card.selected,
+#picker-panel .window-card:hover,
+#picker-panel .window-card:focus {
+    border-color: #83b6ff;
+    background: #223958;
+    color: #e2edff;
+    outline: none;
+}
+#picker-panel entry {
+    background: #17263c;
+    border: 1px solid #30445f;
+    border-radius: 6px;
+    color: #e2edff;
+    caret-color: #83b6ff;
+    padding: 6px 10px;
+    box-shadow: none;
+}
+#picker-panel entry:focus { border-color: #83b6ff; }
+#picker-panel list { background: transparent; color: #c4d0e3; }
+#picker-panel row {
+    background: transparent;
+    border-radius: 6px;
+    padding: 9px 10px;
+    margin: 2px 0;
+}
+#picker-panel row:selected,
+#picker-panel row:hover { background: #223958; color: #e2edff; }
+#picker-panel scrollbar { background: transparent; }
+#picker-panel scrollbar slider {
+    background: #405f86;
+    border: none;
+    min-width: 4px;
+    min-height: 4px;
+    border-radius: 3px;
+}
