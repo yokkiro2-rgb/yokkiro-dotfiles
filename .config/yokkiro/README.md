@@ -1,43 +1,62 @@
-# Yokkiro desktop configs
+# Yokkiro · Hyprland dotfiles
 
-Приватный снапшот рабочего окружения Hyprland: `~/.config/{hypr,waybar,fuzzel,swaync,yokkiro}`,
-`~/.local/bin`, `~/.local/lib/yokkiro`. Остальное (профили браузеров и т.п.) игнорируется
-whitelist-файлом `~/.gitignore`.
+> Приватный снапшот рабочего окружения: Hyprland, светлые Gtk-панели и все локальные скрипты — в одном месте.
 
-## Пакеты системы
+## Что внутри
 
-`pkglist.txt` — явные пакеты из официальных репозиториев, `pkglist-foreign.txt` — пакеты из AUR
-(обновляются при каждом бэкапе). На новой машине после восстановления конфига:
+| Путь | Содержимое |
+|---|---|
+| `.config/hypr/` | Конфиг Hyprland, hypridle (idle/автосон от батареи), обоевый слой |
+| `.config/waybar/` | Статус-бар в стиле «Soft Daylight» |
+| `.config/fuzzel/` | Лаунчер (Super+Space) |
+| `.config/swaync/` | Центр уведомлений |
+| `.config/yokkiro/` | Стили окон, README, списки пакетов |
+| `.local/bin/`, `.local/lib/yokkiro/` | Скрипты и Gtk-помощники (`yokkiro-*`) |
 
-```
-sudo pacman -S --needed - < ~/.config/yokkiro/pkglist.txt
-```
-
-Пакеты из AUR ставятся вручную или через AUR-хелпер (на момент бэкапа — `happ`, `swaync-debug`).
-
-## Сохранить изменения
-
-```
-yokkiro-backup
-```
+Остальное (профили браузеров и т.п.) не трекается — whitelist в `~/.gitignore`.
 
 ## Развернуть на новой машине
 
-Нужны `git` и `github-cli` (`sudo pacman -S --needed git github-cli`), затем `gh auth login`.
-Дальше — одна команда:
+Нужны `git` и `github-cli`, затем одноразовый `gh auth login`:
 
+```bash
+sudo pacman -S --needed git github-cli
+gh auth login
 ```
+
+Восстановление конфигов — одна команда:
+
+```bash
 cd ~ && git init -q && git remote add origin https://github.com/yokkiro2-rgb/yokkiro-dotfiles.git \
   && git fetch -q && git checkout -q -f -B main origin/main
 ```
 
-(Тот же алгоритм лежит в `.config/yokkiro/restore-dotfiles.sh` — скрипт уже внутри репозитория.)
+> Тот же алгоритм лежит в `.config/yokkiro/restore-dotfiles.sh` — скрипт едет внутри самого репозитория.
 
-После восстановления выйти из сеанса и зайти снова.
+Затем пакеты (см. ниже), после — выйти из сеанса и зайти снова.
 
-## Откатить отдельный файл к старому состоянию
+## Пакеты системы
 
+`pkglist.txt` — явные пакеты из официальных репозиториев, `pkglist-foreign.txt` — пакеты из AUR.
+Оба списка обновляются при каждом бэкапе.
+
+```bash
+sudo pacman -S --needed - < ~/.config/yokkiro/pkglist.txt
 ```
-git log --oneline -- .config/waybar/style.css   # посмотреть историю
-git checkout <hash> -- .config/waybar/style.css # вернуть версию
+
+AUR-пакеты ставятся вручную или через AUR-хелпер (на момент снапшота — `happ`, `swaync-debug`).
+
+## Сохранить изменения
+
+```bash
+yokkiro-backup
+```
+
+Коммитит и пушит одной командой; перед коммитом освежает списки пакетов.
+
+## Откатить отдельный файл
+
+```bash
+git log --oneline -- .config/waybar/style.css    # история файла
+git checkout <hash> -- .config/waybar/style.css  # вернуть версию
 ```
