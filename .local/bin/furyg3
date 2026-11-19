@@ -1,8 +1,0 @@
-#!/usr/bin/env python3
-"""FuryG3 v2 — native Linux mouse settings and profiles."""
-from pathlib import Path
-import sys
-sys.path.insert(0, str(Path.home() / '.local/lib/furyg3'))
-from cli import main
-if __name__ == '__main__':
-    raise SystemExit(main())

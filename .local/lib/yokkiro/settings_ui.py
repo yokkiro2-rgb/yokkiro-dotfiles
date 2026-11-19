@@ -12,8 +12,12 @@ gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
 import control_backend as backend
+import desktop_widgets_backend as widgets_backend
 
 PAGES = [('desktop', 'Рабочий стол', 'preferences-desktop-display-symbolic'),
+         ('wallpaper', 'Обои', 'preferences-desktop-wallpaper-symbolic'),
+         ('palette', 'Палитра', 'applications-graphics-symbolic'),
+         ('bar', 'Панель', 'view-list-symbolic'),
          ('wifi', 'Wi-Fi', 'network-wireless-symbolic'),
          ('bluetooth', 'Bluetooth', 'bluetooth-active-symbolic'),
          ('notifications', 'Уведомления', 'preferences-system-notifications-symbolic'),
@@ -42,11 +46,14 @@ class Settings(Gtk.Application):
         self.pending = {}
         self.desktop_value = backend.preferences()
         self.saved = {'desktop': self.desktop_value.copy()}
+        self.widget_value = widgets_backend.preferences()
+        self.saved['widgets'] = self.widget_value.copy()
         self.updating = False
         self.writer = backend.LatestWriter(
             self.pool,
             {'desktop': lambda value: backend.apply_preferences(value),
-             'notifications': lambda value: backend.apply_notifications(value)},
+             'notifications': lambda value: backend.apply_notifications(value),
+             'widgets': lambda value: widgets_backend.apply(value)},
             self.write_completed)
         self.cc_bus = None
         self.cc_subscription = None
@@ -61,6 +68,7 @@ class Settings(Gtk.Application):
         Gtk.Application.do_startup(self)
         provider = Gtk.CssProvider()
         provider.load_from_path(str(backend.CONFIG / 'settings.css'))
+        self.style_provider = provider
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
         self.window = Gtk.ApplicationWindow(application=self)
@@ -87,7 +95,7 @@ class Settings(Gtk.Application):
         header = Gtk.Box(spacing=12)
         header.get_style_context().add_class('settings-header')
         header.pack_start(label('Настройки', 'settings-title'), True, True, 0)
-        brand = label('Soft Graphite', 'settings-brand')
+        brand = label('Yokkiro', 'settings-brand')
         brand.set_line_wrap(False)
         header.pack_start(brand, False, False, 0)
         close = Gtk.Button(label='×')
@@ -131,7 +139,7 @@ class Settings(Gtk.Application):
         body.pack_start(self.stack, True, True, 0)
         footer = Gtk.Box(spacing=10)
         footer.get_style_context().add_class('settings-footer')
-        self.status = label('Изменения применяются автоматически.', 'settings-note')
+        self.status = label('Окна — автоматически; обои, палитра и панель — по кнопке.', 'settings-note')
         footer.pack_start(self.status, True, True, 0)
         footer.pack_start(label('Win + Alt + S', 'settings-note'), False, False, 0)
         outer.pack_start(footer, False, False, 0)
@@ -165,6 +173,8 @@ class Settings(Gtk.Application):
         for kind in list(self.pending):
             GLib.source_remove(self.pending.pop(kind))
             self.save(kind)
+        if 'wallpaper' in self.pages:
+            self.wallpaper_page.suspend()
         self.closed = True
         self.cancellable.cancel()
         if self.cc_bus and self.cc_subscription:
@@ -208,6 +218,9 @@ class Settings(Gtk.Application):
         future.add_done_callback(completed)
 
     def show_page(self, key):
+        previous = self.stack.get_visible_child_name()
+        if previous == 'wallpaper' and key != 'wallpaper':
+            self.wallpaper_page.suspend()
         if key not in self.pages:
             scroll = Gtk.ScrolledWindow()
             scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -226,6 +239,18 @@ class Settings(Gtk.Application):
                 from network_ui import WifiPage
                 self.wifi = WifiPage(self, self.launch)
                 box.pack_start(self.wifi, False, False, 0)
+            elif key == 'wallpaper':
+                from wallpaper_picker import WallpaperPage
+                self.wallpaper_page = WallpaperPage(self)
+                box.pack_start(self.wallpaper_page, False, False, 0)
+            elif key == 'palette':
+                from palette_page import PalettePage
+                self.palette_page = PalettePage(self)
+                box.pack_start(self.palette_page, False, False, 0)
+            elif key == 'bar':
+                from bar_page import BarPage
+                self.bar_page = BarPage(self)
+                box.pack_start(self.bar_page, False, False, 0)
             else:
                 getattr(self, 'build_' + key)(box)
             scroll.add(box)
@@ -233,6 +258,8 @@ class Settings(Gtk.Application):
             self.pages[key] = box
             scroll.show_all()
         self.stack.set_visible_child_name(key)
+        if key == 'wallpaper' and previous != 'wallpaper':
+            self.wallpaper_page.resume()
 
     def launch(self, argv):
         try:
@@ -273,7 +300,9 @@ class Settings(Gtk.Application):
         return card
 
     def values(self, kind):
-        return self.desktop_value if kind == 'desktop' else self.notification_value
+        if kind == 'desktop':
+            return self.desktop_value
+        return self.widget_value if kind == 'widgets' else self.notification_value
 
     def desktop_changed(self, key, value):
         if self.updating or self.desktop_value[key] == value:
@@ -312,11 +341,14 @@ class Settings(Gtk.Application):
         if error:
             if is_latest:
                 self.set_status('Изменение не применилось. Возвращены сохранённые значения.', True)
-                restored = (backend.preferences() if kind == 'desktop'
-                            else backend.notification_preferences())
+                restored = (backend.preferences() if kind == 'desktop' else
+                            widgets_backend.preferences() if kind == 'widgets' else
+                            backend.notification_preferences())
                 self.saved[kind] = restored.copy()
                 if kind == 'desktop':
                     self.set_desktop_widgets(restored)
+                elif kind == 'widgets':
+                    self.set_widget_switches(restored)
                 else:
                     self.updating = True
                     self.notification_value = restored
@@ -378,12 +410,30 @@ class Settings(Gtk.Application):
             self.desktop_widgets[key] = scale
             geometry.pack_start(row, False, False, 0)
         geometry.set_tooltip_text('Отступы — для нескольких плиток. Правило одиночного окна сохранено.')
+        widgets_card = self.card(box)
+        widgets_card.pack_start(label('Виджеты рабочего стола', 'settings-section'),
+                                False, False, 0)
+        self.widget_switches = {}
+        for key, title, note in (
+                ('enabled', 'Часы', 'На пустом рабочем столе; вид часов зависит от палитры'),
+                ('system', 'Состояние системы', 'Показатели обновляются, пока виден рабочий стол'),
+                ('music', 'Сейчас играет', 'Трек и локальная обложка при воспроизведении')):
+            row = self.row(title, note)
+            switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+            switch.set_active(self.widget_value[key])
+            switch.connect('notify::active', lambda widget, _, key=key:
+                           self.widget_changed(key, widget.get_active()))
+            row.pack_start(switch, False, False, 0)
+            self.widget_switches[key] = switch
+            widgets_card.pack_start(row, False, False, 0)
         links = Gtk.Box(spacing=8, homogeneous=True)
         for title, icon, action in [
                 ('Обои', 'preferences-desktop-wallpaper-symbolic',
-                 lambda: self.launch_local('yokkiro-wallpaper')),
-                ('Темы приложений', 'applications-graphics-symbolic',
-                 lambda: self.launch(['nwg-look']))]:
+                 lambda: self.sidebar.select_row(self.nav['wallpaper'])),
+                ('Палитра', 'applications-graphics-symbolic',
+                 lambda: self.sidebar.select_row(self.nav['palette'])),
+                ('Панель', 'view-list-symbolic',
+                 lambda: self.sidebar.select_row(self.nav['bar']))]:
             button = Gtk.Button()
             row = Gtk.Box(spacing=10)
             row.pack_start(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.BUTTON), False, False, 0)
@@ -392,6 +442,21 @@ class Settings(Gtk.Application):
             button.connect('clicked', lambda _, action=action: action())
             links.pack_start(button, True, True, 0)
         box.pack_start(links, False, False, 0)
+        self.link(box, 'Тема приложений (GTK)', 'Системные приложения через nwg-look',
+                  lambda: self.launch(['nwg-look']))
+
+    def widget_changed(self, key, value):
+        if self.updating or self.widget_value[key] == value:
+            return
+        self.widget_value[key] = value
+        self.queue_save('widgets')
+
+    def set_widget_switches(self, value):
+        self.updating = True
+        self.widget_value = value.copy()
+        for key, widget in self.widget_switches.items():
+            widget.set_active(value[key])
+        self.updating = False
 
     def restore_desktop(self):
         self.set_desktop_widgets(backend.DEFAULTS.copy())

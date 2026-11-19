@@ -17,7 +17,7 @@
   "notification-inline-replies": false,
   "notification-body-image-height": 100,
   "notification-body-image-width": 200,
-  "timeout": 10,
+  "timeout": 5,
   "timeout-low": 5,
   "timeout-critical": 0,
   "fit-to-screen": false,
@@ -38,6 +38,7 @@
     "buttons-grid#connectivity",
     "volume",
     "backlight",
+    "buttons-grid#media",
     "dnd",
     "buttons-grid#tools",
     "title",
@@ -82,6 +83,23 @@
       "device": "intel_backlight",
       "subsystem": "backlight",
       "min": 5
+    },
+    "buttons-grid#media": {
+      "buttons-per-row": 3,
+      "actions": [
+        {
+          "label": "⏮",
+          "command": "/home/yokkiro/.local/bin/yokkiro-control media previous"
+        },
+        {
+          "label": "⏯",
+          "command": "/home/yokkiro/.local/bin/yokkiro-control media toggle"
+        },
+        {
+          "label": "⏭",
+          "command": "/home/yokkiro/.local/bin/yokkiro-control media next"
+        }
+      ]
     },
     "dnd": {
       "text": "Не беспокоить"

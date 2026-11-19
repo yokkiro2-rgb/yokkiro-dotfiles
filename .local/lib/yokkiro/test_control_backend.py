@@ -110,6 +110,75 @@ class PreferencesTests(unittest.TestCase):
         write.assert_not_called()
 
 
+class MediaControlsTests(unittest.TestCase):
+    def test_buttons_are_on_demand_and_never_use_native_remote_art(self):
+        config = json.loads((Path.home() / '.config/swaync/config.json').read_text())
+        self.assertNotIn('mpris', config['widgets'])
+        self.assertIn('buttons-grid#media', config['widgets'])
+        buttons = config['widget-config']['buttons-grid#media']['actions']
+        self.assertEqual(len(buttons), 3)
+        self.assertEqual([button['label'] for button in buttons], ['⏮', '⏯', '⏭'])
+        for button, action in zip(buttons, ('previous', 'toggle', 'next')):
+            self.assertEqual(button['command'],
+                             '/home/yokkiro/.local/bin/yokkiro-control media ' + action)
+            self.assertNotIn('update-command', button)
+            self.assertNotEqual(button.get('type'), 'toggle')
+        css = (Path.home() / '.config/swaync/style.css').read_text()
+        self.assertIn('.widget-buttons-grid.media flowboxchild { padding: 0 2px; }', css)
+        self.assertIn('min-height: 0;\n  padding: 2px 4px;', css)
+
+    def test_on_click_prefers_playing_player_without_artwork_reads(self):
+        bus = Mock()
+        calls = []
+
+        def call(_bus, name, _path, _interface, method, _signature=None, args=()):
+            calls.append((name, method, args))
+            if method == 'ListNames':
+                return (['org.mpris.MediaPlayer2.paused', 'org.mpris.MediaPlayer2.playing',
+                         'org.other.service'],)
+            if method == 'Get':
+                if args[1] == 'PlaybackStatus':
+                    return ('Playing' if name.endswith('.playing') else 'Paused',)
+                return (True,)
+            return ()
+
+        with patch.object(backend, 'session_bus', return_value=bus), \
+                patch.object(backend, 'bus_call', side_effect=call):
+            self.assertTrue(backend.media_action('toggle'))
+        self.assertEqual([item for item in calls if item[1] == 'PlayPause'],
+                         [('org.mpris.MediaPlayer2.playing', 'PlayPause', ())])
+        self.assertFalse(any('artUrl' in repr(item) or 'Metadata' in repr(item)
+                             for item in calls))
+
+    def test_missing_player_and_invalid_action_never_change_playback(self):
+        with patch.object(backend, 'session_bus', return_value=Mock()), \
+                patch.object(backend, 'bus_call', return_value=([],)) as call:
+            self.assertFalse(backend.media_action('previous'))
+        call.assert_called_once()
+        with patch.object(backend, 'session_bus') as session:
+            self.assertEqual(backend.main(['media', 'invalid']), 2)
+        session.assert_not_called()
+
+    def test_unavailable_next_does_not_target_a_different_paused_player(self):
+        calls = []
+
+        def call(_bus, name, _path, _interface, method, _signature=None, args=()):
+            calls.append((name, method, args))
+            if method == 'ListNames':
+                return (['org.mpris.MediaPlayer2.playing', 'org.mpris.MediaPlayer2.paused'],)
+            if args and args[1] == 'PlaybackStatus':
+                return ('Playing' if name.endswith('.playing') else 'Paused',)
+            if args and args[1] == 'CanGoNext':
+                return (not name.endswith('.playing'),)
+            return (True,)
+
+        with patch.object(backend, 'session_bus', return_value=Mock()), \
+                patch.object(backend, 'bus_call', side_effect=call):
+            self.assertFalse(backend.media_action('next'))
+        self.assertFalse(any(name.endswith('.paused') and method == 'Next'
+                             for name, method, _args in calls))
+
+
 class WriterTests(unittest.TestCase):
     def test_only_latest_queued_snapshot_is_saved(self):
         executor, action, completed = Mock(), Mock(), Mock()

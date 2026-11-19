@@ -179,3 +179,38 @@ tooltip {
     border-radius: 8px;
 }
 tooltip label { color: #2a3140; padding: 5px; }
+
+/* YOKKIRO BAR START */
+.modules-left, .modules-center, #apps, #controls, #laptop, #language,
+#custom-notification { border-radius: 7px; }
+.modules-left { padding: 0 4px 0 1px; }
+.modules-center, #controls, #laptop { padding: 0 2px; }
+#custom-launcher { padding: 0 7px; font-size: 16px; }
+#clock { padding: 0 9px; font-size: 12px; }
+#workspaces button { padding: 0 4px; min-width: 19px; }
+#network, #backlight, #pulseaudio, #custom-laptop-profile, #battery,
+#temperature { padding-left: 5px; padding-right: 5px; }
+#language, #custom-notification, #custom-tray-toggle { padding-left: 7px; padding-right: 7px; }
+/* YOKKIRO BAR END */
+
+/* YOKKIRO PALETTE START */
+
+window#waybar, #network, #backlight, #pulseaudio, #battery,
+#custom-laptop-profile, #custom-notification { color: #172e4a; }
+#clock { color: #2e69cd; }
+.modules-left, .modules-center, #apps, #controls, #laptop, #language,
+#custom-notification { background: rgba(242, 247, 255, 0.88);
+  border-color: rgba(46, 105, 205, 0.20); }
+#apps.expanded { background: rgba(242, 247, 255, 0.95); }
+#custom-launcher { color: #2e69cd; border-color: rgba(46, 105, 205, 0.20); }
+#workspaces button { color: #455c76; }
+#workspaces button.active, #workspaces button.active:hover {
+  background: #2e69cd; color: #ffffff; }
+#workspaces button:hover, #network:hover, #backlight:hover, #pulseaudio:hover,
+#custom-laptop-profile:hover, #battery:hover, #custom-notification:hover {
+  background: rgba(46, 105, 205, 0.12); color: #172e4a; }
+#language, #temperature, #custom-tray-toggle { color: #455c76; }
+#tray menu, tooltip { background: rgba(242, 247, 255, 0.98);
+  color: #172e4a; border-color: rgba(46, 105, 205, 0.22); }
+tooltip label { color: #172e4a; }
+/* YOKKIRO PALETTE END */

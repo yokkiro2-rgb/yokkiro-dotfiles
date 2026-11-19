@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import unittest
 
+import bar_backend
+
 ROOT = Path.home() / '.config/waybar'
 BIN = str(Path.home() / '.local/bin') + '/'
 
@@ -40,18 +42,26 @@ class WaybarLayoutTests(unittest.TestCase):
         self.config = configuration()
 
     def test_navigation_and_clock_have_distinct_positions(self):
-        self.assertEqual(self.config['modules-left'], ['custom/launcher', 'hyprland/workspaces'])
-        self.assertEqual(self.config['modules-center'], ['clock'])
-        self.assertEqual(self.config['modules-right'][-1], 'custom/notification')
+        for area, canonical in bar_backend.AREAS.items():
+            shown = self.config['modules-' + area]
+            self.assertEqual([item for item in shown if item in canonical],
+                             [item for item in canonical if item in shown])
+        right = [item for item in self.config['modules-right']
+                 if item in bar_backend.AREAS['right']]
+        if 'custom/notification' in right:
+            self.assertEqual(right[-1], 'custom/notification')
 
     def test_no_original_module_is_lost_or_duplicated(self):
         modules = flattened(self.config, sum((self.config['modules-' + side]
                                              for side in ['left', 'center', 'right']), []))
         self.assertEqual(len(modules), len(set(modules)))
-        self.assertEqual(set(modules), {
+        original = {
             'custom/launcher', 'hyprland/workspaces', 'clock', 'hyprland/language',
             'network', 'backlight', 'pulseaudio', 'temperature', 'custom/laptop-profile',
-            'battery', 'custom/notification', 'tray', 'custom/tray-toggle'})
+            'battery', 'custom/notification', 'tray', 'custom/tray-toggle'}
+        # Hidden modules keep their definitions, so they can be restored later.
+        self.assertTrue(original.issubset(self.config))
+        self.assertTrue(all(module in self.config or module in original for module in modules))
 
     def test_groups_are_horizontal_and_semantic(self):
         self.assertEqual(self.config['group/controls']['modules'],
@@ -102,7 +112,10 @@ class WaybarLayoutTests(unittest.TestCase):
         self.assertEqual(len(placeholders), 2)
 
     def test_panel_reserved_height_and_sensor_rate_are_preserved(self):
-        self.assertEqual(self.config['height'] + self.config['margin-top'], 44)
+        if bar_backend.mode((ROOT / 'style.css').read_text()) == 'compact':
+            self.assertEqual((self.config['height'], self.config['margin-top']), (30, 4))
+        else:
+            self.assertGreaterEqual(self.config['height'], 24)
         self.assertEqual(self.config['temperature']['interval'], 5)
 
 

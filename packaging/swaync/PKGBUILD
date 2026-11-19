@@ -1,0 +1,35 @@
+# Local rebuild of Arch's swaync with the IOChannel busy-loop fix.
+# Based on Arch Linux's swaync 0.12.6-2 PKGBUILD.
+pkgname=swaync
+_pkgname=SwayNotificationCenter
+pkgver=0.12.6
+pkgrel=3
+pkgdesc="A simple GTK based notification daemon for Sway (IOChannel busy-loop fix)"
+arch=('x86_64')
+url="https://github.com/ErikReider/SwayNotificationCenter"
+license=('GPL-3.0-only')
+depends=('gtk4' 'gtk4-layer-shell' 'libadwaita' 'glib2' 'libgee' 'json-glib' 'libpulse' 'cairo' 'gdk-pixbuf2' 'glibc' 'graphene' 'pango' 'wayland')
+makedepends=('vala' 'meson' 'ninja' 'git' 'scdoc' 'sassc' 'gobject-introspection' 'blueprint-compiler' 'granite7')
+optdepends=('gvfs: Get album art in MPRIS widget')
+source=("${_pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz"
+        "fix-iochannel.patch")
+sha256sums=('0c844eb5c9524f924495bd4145e5db575096de36f3ec87fb37e4c1ed6eacb897'
+            '9e8b95c67e1396ed90d8810e45f8a0ed34a5c7821b930880f77169e2b48d5e9b')
+
+prepare() {
+    cd "${_pkgname}-${pkgver}"
+    patch -Np1 -i "$srcdir/fix-iochannel.patch"
+}
+
+build() {
+    meson setup build "${_pkgname}-${pkgver}" \
+        --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var \
+        --buildtype=release -Dscripting=true
+    meson compile -C build
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C build
+    install -Dm644 "${_pkgname}-${pkgver}/README.md" \
+        "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

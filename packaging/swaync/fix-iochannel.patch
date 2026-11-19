@@ -1,0 +1,56 @@
+--- a/src/functions.vala
++++ b/src/functions.vala
+@@ -323,22 +323,32 @@
+                 // stdout:
+                 string res = "";
+                 IOChannel output = new IOChannel.unix_new (std_output);
+-                output.add_watch (IOCondition.IN | IOCondition.HUP, (channel, condition) => {
+-                    if (condition == IOCondition.HUP) {
++                output.set_close_on_unref (true);
++                bool watch_active = true;
++                uint watch_id = output.add_watch (
++                    IOCondition.IN | IOCondition.HUP | IOCondition.ERR | IOCondition.NVAL,
++                    (channel, condition) => {
++                    if ((condition & (IOCondition.HUP | IOCondition.ERR | IOCondition.NVAL)) != 0) {
++                        watch_active = false;
+                         return false;
+                     }
+                     try {
+-                        if (channel.read_line (out res, null, null) == IOStatus.NORMAL) {
++                        IOStatus status = channel.read_line (out res, null, null);
++                        if (status == IOStatus.NORMAL) {
+                             debug ("Exec output:\n%s", res);
+                         } else {
+                             res = "";
++                            watch_active = false;
++                            return false;
+                         }
+                         return true;
+                     } catch (IOChannelError e) {
+                         warning ("stdout: IOChannelError: %s", e.message);
++                        watch_active = false;
+                         return false;
+                     } catch (ConvertError e) {
+                         warning ("stdout: ConvertError: %s", e.message);
++                        watch_active = false;
+                         return false;
+                     }
+                 });
+@@ -346,8 +356,16 @@
+                 // Close the child when the spawned process is idling
+                 int end_status = 0;
+                 ChildWatch.add (child_pid, (pid, status) => {
++                    if (watch_active) {
++                        Source.remove (watch_id);
++                        watch_active = false;
++                    }
+                     Process.close_pid (pid);
+-                    GLib.FileUtils.close (std_output);
++                    try {
++                        output.shutdown (false);
++                    } catch (Error e) {
++                        warning ("stdout: shutdown: %s", e.message);
++                    }
+                     end_status = status;
+                     execute_command.callback ();
+                 });

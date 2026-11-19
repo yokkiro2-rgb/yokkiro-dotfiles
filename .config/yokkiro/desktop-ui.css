@@ -358,3 +358,22 @@
     min-height: 20px;
     margin: 0 0 0 5px;
 }
+
+/* YOKKIRO PALETTE START */
+
+#power-panel, #osd-panel, #picker-panel, #quick-menu-panel, #calendar-panel,
+#control-panel, #hotkeys-panel {
+  background: rgba(242, 247, 255, 0.96); color: #172e4a;
+  border-color: rgba(46, 105, 205, 0.20); }
+#picker-panel.switcher-panel { background: rgba(242, 247, 255, 0.90); }
+#picker-panel.clipboard-panel { background: rgba(242, 247, 255, 0.96); }
+#osd-panel progressbar progress, #control-panel scale highlight {
+  background: #2e69cd; }
+#picker-panel .window-card.selected, #picker-panel .window-card:hover,
+#picker-panel row:selected, #calendar-panel calendar:selected {
+  background: rgba(46, 105, 205, 0.16); color: #172e4a; }
+#control-panel .control-title, #hotkeys-panel .hotkeys-title,
+#power-panel .title { color: #172e4a; }
+#quick-menu-panel button:hover, #power-panel button:hover {
+  background: rgba(46, 105, 205, 0.12); color: #172e4a; }
+/* YOKKIRO PALETTE END */

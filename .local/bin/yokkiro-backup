@@ -2,12 +2,20 @@
 # Save the desktop config snapshot to the private yokkiro-dotfiles repo.
 set -euo pipefail
 cd "$HOME"
-# Refresh package lists so the snapshot matches the installed system.
-pacman -Qqe > "$HOME/.config/yokkiro/pkglist.txt"
-pacman -Qqm > "$HOME/.config/yokkiro/pkglist-foreign.txt"
-if [[ -n $(git status --porcelain) ]]; then
-    git add -A
+if [[ $(git rev-parse --show-toplevel) != "$(pwd -P)" ||
+      $(git branch --show-current) != main ||
+      $(git remote get-url --push origin) != https://github.com/yokkiro2-rgb/yokkiro-dotfiles.git ]]; then
+    echo 'Expected the original home dotfiles repository on main; refusing to push.' >&2
+    exit 1
+fi
+if ! git diff --cached --quiet; then
+    echo 'The index already has staged changes; commit or unstage them first.' >&2
+    exit 1
+fi
+git add -A -- .gitignore .gtkrc-2.0 README.md .config .local/bin .local/lib/yokkiro \
+    .local/share/fonts/yokkiro-big-shoulders Pictures/wallpapers/clannadwal.png packaging
+if ! git diff --cached --quiet; then
     git commit -q -m "Backup: $(date '+%Y-%m-%d %H:%M')"
 fi
-git push -q origin main
+git push -q origin main:main
 echo "Saved to github.com/yokkiro2-rgb/yokkiro-dotfiles"

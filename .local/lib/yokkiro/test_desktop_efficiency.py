@@ -87,6 +87,30 @@ class NativeOSDTests(unittest.TestCase):
 
 
 class CachedUITests(unittest.TestCase):
+    def test_hidden_osd_exits_after_brief_reuse_and_repeats_cancel_exit(self):
+        target = SimpleNamespace(window=Mock(), close_timer=0, hide_timer=15,
+                                 close_osd=Mock(), hide_osd=Mock(),
+                                 caption=Mock(), level=Mock())
+        with patch.object(desktop_ui.GLib, 'timeout_add_seconds', side_effect=[101, 102]) as timer, \
+                patch.object(desktop_ui.GLib, 'timeout_add', return_value=103), \
+                patch.object(desktop_ui.GLib, 'source_remove') as remove:
+            self.assertEqual(desktop_ui.DesktopUI.hide_osd(target),
+                             desktop_ui.GLib.SOURCE_REMOVE)
+            self.assertEqual(target.close_timer, 101)
+            self.assertEqual(timer.call_args.args[0], 8)
+            target.hide_timer = 0
+            desktop_ui.DesktopUI.show_level(target, 'volume', 65, False)
+            remove.assert_called_once_with(101)
+            self.assertEqual(target.close_timer, 0)
+            target.window.show_all.assert_called_once()
+            self.assertEqual(desktop_ui.DesktopUI.hide_osd(target),
+                             desktop_ui.GLib.SOURCE_REMOVE)
+            self.assertEqual(target.close_timer, 102)
+        self.assertEqual(desktop_ui.DesktopUI.close_osd(target),
+                         desktop_ui.GLib.SOURCE_REMOVE)
+        target.window.destroy.assert_called_once()
+        self.assertEqual(target.close_timer, 0)
+
     def test_cold_osd_display_never_changes_hardware_twice(self):
         with patch.object(sys,'argv',['desktop_ui.py','osd-show','volume','65','0']), \
              patch.object(desktop_ui,'DesktopUI') as app, \

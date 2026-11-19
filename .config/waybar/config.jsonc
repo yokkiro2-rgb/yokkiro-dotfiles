@@ -3,11 +3,11 @@
   // Native groups/drawer only; the existing status streams remain event-driven.
   "layer": "top",
   "position": "top",
-  "height": 36,
-  "margin-top": 8,
-  "margin-left": 12,
-  "margin-right": 12,
-  "spacing": 8,
+  "height": 30,
+  "margin-top": 4,
+  "margin-left": 8,
+  "margin-right": 8,
+  "spacing": 5,
   "fixed-center": true,
   "reload_style_on_change": true,
 
@@ -72,7 +72,7 @@
 
   "clock": {
     "locale": "ru_RU.utf8",
-    "format": "<span foreground='#5c6675' weight='600'>{0:L%a, %d %b}</span>  <span foreground='#9aa3b2'>·</span>  <span foreground='#1f2531' weight='700'>{0:%H:%M}</span>",
+    "format": "<span weight='600'>{0:L%a, %d %b}</span>  <span alpha='55%'>·</span>  <span weight='700'>{0:%H:%M}</span>",
     "format-alt": "{:L%A, %d.%m.%Y  ·  %H:%M}",
     "format-alt-click": "click-right",
     "on-click": "/home/yokkiro/.local/bin/yokkiro-calendar",

@@ -1,7 +1,7 @@
 -- =====================================================================
 -- YOKKIRO / HYPRLAND 0.57.2 / ARCH LINUX
 -- v3: predictable window management, NO scratchpad
--- User preference: mouse sensitivity -0.8. DO NOT CHANGE.
+-- Neutral pointer sensitivity; Furycube G3 uses its restored hardware profile.
 -- =====================================================================
 
 local terminal = "kitty"
@@ -64,8 +64,8 @@ hl.config({
         kb_layout = "us,ru",
         kb_options = "grp:alt_shift_toggle",
         follow_mouse = 1,
-        -- Intentionally chosen by yokkiro; preserve these values.
-        sensitivity = -0.8,
+        -- Neutral speed for the touchpad and other pointers.
+        sensitivity = 0,
         accel_profile = "flat",
         touchpad = { natural_scroll = false },
     },
@@ -167,8 +167,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/home/yokkiro/.local/bin/yokkiro-switcher serve")
     hl.exec_cmd("/home/yokkiro/.local/bin/yokkiro-profiles watch")
     hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
+    -- Make the services available even when launched from a plain TTY.
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user start swaync.service hyprpolkitagent.service")
     hl.exec_cmd("nm-applet")
     hl.exec_cmd("easyeffects --gapplication-service")
     hl.exec_cmd("sh -c 'wl-paste --type text --watch cliphist store'")
@@ -230,7 +231,8 @@ bind("SUPER + M", hl.dsp.window.fullscreen({ action = "toggle", mode = "maximize
 bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }), "Окна: Полный экран")
 bind("SUPER + TAB", hl.dsp.window.cycle_next(), "Окна: Следующее окно")
 bind("ALT + TAB", hl.dsp.exec_cmd("/home/yokkiro/.local/bin/yokkiro-switcher"), "Окна: Миниатюры · вперёд")
-bind("ALT + SHIFT + TAB", hl.dsp.exec_cmd("/home/yokkiro/.local/bin/yokkiro-switcher back"), "Окна: Миниатюры · назад")
+-- Alt+Shift switches the keyboard layout; use Alt+Escape to go back instead.
+bind("ALT + ESCAPE", hl.dsp.exec_cmd("/home/yokkiro/.local/bin/yokkiro-switcher back"), "Окна: Миниатюры · назад")
 bind("SUPER + P", hl.dsp.window.pseudo(), "Окна: Псевдоплиточный режим")
 bind("SUPER + J", hl.dsp.layout("togglesplit"), "Окна: Повернуть разделение")
 
@@ -274,3 +276,4 @@ bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), "Медиа: Пре
 
 -- Settings writes only validated, optional overrides to this separate file.
 require("/home/yokkiro/.config/yokkiro/desktop-settings.lua")
+require("/home/yokkiro/.config/yokkiro/palette-border.lua")

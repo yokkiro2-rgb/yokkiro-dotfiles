@@ -191,6 +191,14 @@
 .widget-buttons-grid.tools { margin-top: 3px; margin-bottom: 10px; }
 .widget-buttons-grid.tools button { min-width: 77px; min-height: 20px; padding: 6px 8px; }
 .widget-buttons-grid.tools button label { font-size: 12px; font-weight: 700; color: #454e5e; }
+.widget-buttons-grid.media { margin: 0 0 2px; padding: 0; min-height: 0; }
+.widget-buttons-grid.media flowboxchild { padding: 0 2px; }
+.widget-buttons-grid.media button {
+  min-height: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+.widget-buttons-grid.media button label { font-size: 15px; }
 .widget-volume, .widget-backlight { padding: 0 7px; margin: 3px 0; }
 .widget-volume label, .widget-backlight label {
   color: #454e5e;
@@ -234,3 +242,33 @@
   padding-top: 10px;
   border-top: 1px solid rgba(42, 49, 64, 0.10);
 }
+
+/* YOKKIRO PALETTE START */
+
+:root {
+  --cc-bg: rgba(242, 247, 255, 0.97);
+  --noti-bg: 242, 247, 255;
+  --noti-bg-darker: rgba(242, 247, 255, 0.94);
+  --noti-border-color: rgba(46, 105, 205, 0.20);
+  --noti-bg-hover: rgba(46, 105, 205, 0.08);
+  --noti-bg-focus: rgba(46, 105, 205, 0.08);
+  --text-color: #172e4a;
+  --bg-selected: #2e69cd;
+}
+.control-center .notification-row .notification-background .notification {
+  background: rgba(46, 105, 205, 0.055); border-color: rgba(46, 105, 205, 0.12); }
+.widget-label.control-heading > label, .widget-title > label,
+.notification-row .notification-background .notification
+.notification-default-action .notification-content .text-box .summary { color: #172e4a; }
+.control-center .control-center-list-placeholder, .widget-title > button,
+.notification-group .notification-group-headers .notification-group-header { color: #455c76; }
+.widget-buttons-grid button { background: rgba(46, 105, 205, 0.075);
+  color: #172e4a; border-color: rgba(46, 105, 205, 0.12); }
+.widget-buttons-grid button:hover, .widget-buttons-grid button:focus,
+.notification-action > button:hover { background: rgba(46, 105, 205, 0.15); color: #172e4a; }
+.widget-buttons-grid button:checked, .widget-buttons-grid button.active {
+  background: rgba(46, 105, 205, 0.20); border-color: rgba(46, 105, 205, 0.28);
+  color: #172e4a; }
+.control-center scale highlight { background: #2e69cd; }
+.widget-dnd > switch:checked { background: rgba(46, 105, 205, 0.76); }
+/* YOKKIRO PALETTE END */

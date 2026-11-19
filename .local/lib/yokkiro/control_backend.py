@@ -339,6 +339,11 @@ def system_bus():
     return Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
 
 
+def session_bus():
+    from gi.repository import Gio
+    return Gio.bus_get_sync(Gio.BusType.SESSION, None)
+
+
 def bus_call(bus, name, path, interface, method, signature=None, args=()):
     from gi.repository import Gio, GLib
     parameters = GLib.Variant(signature, args) if signature else None
@@ -396,9 +401,56 @@ def launch(destination):
     subprocess.Popen(commands[destination], start_new_session=True)
 
 
+def media_action(action):
+    """A single MPRIS action per click; never load artwork or poll in SwayNC."""
+    methods = {'previous': ('Previous', 'CanGoPrevious'),
+               'toggle': ('PlayPause', None),
+               'next': ('Next', 'CanGoNext')}
+    if action not in methods:
+        raise ValueError('Unknown media action')
+    from gi.repository import GLib
+    player_interface = 'org.mpris.MediaPlayer2.Player'
+    path = '/org/mpris/MediaPlayer2'
+    try:
+        bus = session_bus()
+        names = bus_call(bus, 'org.freedesktop.DBus', '/org/freedesktop/DBus',
+                         'org.freedesktop.DBus', 'ListNames')[0]
+    except GLib.Error:
+        return False
+    candidates = []
+    for name in sorted(item for item in names if item.startswith('org.mpris.MediaPlayer2.')):
+        try:
+            state = bus_call(bus, name, path, PROPERTIES, 'Get',
+                             '(ss)', (player_interface, 'PlaybackStatus'))[0]
+            candidates.append((state != 'Playing', name))
+        except GLib.Error:
+            continue
+    method, capability = methods[action]
+    for _paused, name in sorted(candidates):
+        try:
+            if not bus_call(bus, name, path, PROPERTIES, 'Get',
+                            '(ss)', (player_interface, 'CanControl'))[0]:
+                continue
+            required = ([capability] if capability else
+                        ['CanPause' if not _paused else 'CanPlay'])
+            if not bus_call(bus, name, path, PROPERTIES, 'Get',
+                            '(ss)', (player_interface, required[0]))[0]:
+                return False
+            bus_call(bus, name, path, player_interface, method)
+            return True
+        except GLib.Error:
+            return False
+    return False
+
+
 def main(args):
     if len(args) == 2 and args[0] == 'launch':
         launch(args[1])
+        return 0
+    if len(args) == 2 and args[0] == 'media':
+        if args[1] not in ('previous', 'toggle', 'next'):
+            return 2
+        media_action(args[1])
         return 0
     if len(args) != 2 or args[0] not in ('state', 'set') or args[1] not in ('wifi', 'bluetooth'):
         return 2

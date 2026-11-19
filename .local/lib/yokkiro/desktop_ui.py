@@ -70,6 +70,7 @@ class DesktopUI(Gtk.Application):
         self.mode = mode
         self.window = None
         self.hide_timer = 0
+        self.close_timer = 0
         self.pending_action = None
 
     def do_startup(self):
@@ -152,6 +153,9 @@ class DesktopUI(Gtk.Application):
 
     def show_level(self, kind, value, muted):
         titles = {'volume': 'Громкость', 'microphone': 'Микрофон', 'brightness': 'Яркость'}
+        if self.close_timer:
+            GLib.source_remove(self.close_timer)
+            self.close_timer = 0
         value_text = 'выкл' if muted else f'{value}%'
         self.caption.set_text(f'{titles[kind]} · {value_text}')
         self.level.set_fraction(0 if muted else min(1, max(0, value / 100)))
@@ -163,6 +167,14 @@ class DesktopUI(Gtk.Application):
     def hide_osd(self):
         self.hide_timer = 0
         self.window.hide()
+        # Keep rapid hardware-key repeats warm, but do not keep a hidden GTK
+        # process for the rest of the session after the last keypress.
+        self.close_timer = GLib.timeout_add_seconds(8, self.close_osd)
+        return GLib.SOURCE_REMOVE
+
+    def close_osd(self):
+        self.close_timer = 0
+        self.window.destroy()
         return GLib.SOURCE_REMOVE
 
     def on_key(self, window, event):
