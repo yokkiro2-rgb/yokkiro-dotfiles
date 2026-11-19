@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install tracked desktop files from a checkout without putting Git in $HOME.
+# Install tracked dotfiles from a checkout without putting Git in $HOME.
 set -euo pipefail
 umask 077
 
@@ -18,10 +18,10 @@ home=$(cd -- "$HOME" && pwd -P)
 [[ $repo != "$home" ]] || die 'Run this from a separate checkout, not the live home repository.'
 
 tracked=$(git -C "$repo" ls-files -- \
-    .gtkrc-2.0 .config/{hypr,waybar,fuzzel,swaync,yokkiro,kitty,gtk-3.0,gtk-4.0,xsettingsd,Thunar} \
+    .gtkrc-2.0 .config/{hypr,waybar,fuzzel,swaync,yokkiro,kitty,gtk-3.0,gtk-4.0,xsettingsd,Thunar,nvim} \
     ':(glob).local/bin/yokkiro-*' ':(glob).local/lib/yokkiro/*.py' \
     .local/share/fonts/yokkiro-big-shoulders Pictures/wallpapers/clannadwal.png)
-[[ -n $tracked ]] || die 'No desktop files found. Run this from a Git checkout.'
+[[ -n $tracked ]] || die 'No dotfiles found. Run this from a Git checkout.'
 mapfile -t files <<< "$tracked"
 
 # Check all destinations before writing anything. Never write through symlinks.
