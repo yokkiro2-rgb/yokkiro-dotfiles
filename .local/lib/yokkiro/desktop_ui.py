@@ -1,5 +1,6 @@
 #!/usr/bin/python
 """Desktop menus and a reusable OSD with native D-Bus updates."""
+import json
 import os
 import re
 import subprocess
@@ -8,6 +9,13 @@ from datetime import date
 from pathlib import Path
 
 POPUPS = ('power', 'quickmenu', 'calendar', 'system')
+POPUP_GAP = 8
+SYSTEM_POPUP_WIDTH = 280
+
+
+def popup_left(click_x, monitor_x, monitor_width):
+    return max(POPUP_GAP, min(click_x - monitor_x - SYSTEM_POPUP_WIDTH // 2,
+                              monitor_width - SYSTEM_POPUP_WIDTH - POPUP_GAP))
 
 
 def output(argv):
@@ -97,17 +105,17 @@ class DesktopUI(Gtk.Application):
             GtkLayerShell.set_layer(self.window, GtkLayerShell.Layer.OVERLAY)
             if self.mode == 'system':
                 GtkLayerShell.set_keyboard_mode(self.window, GtkLayerShell.KeyboardMode.ON_DEMAND)
-                for edge in (GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.RIGHT):
-                    GtkLayerShell.set_anchor(self.window, edge, True)
-                    GtkLayerShell.set_margin(self.window, edge, 10)
+                GtkLayerShell.set_anchor(self.window, GtkLayerShell.Edge.TOP, True)
+                GtkLayerShell.set_margin(self.window, GtkLayerShell.Edge.TOP, POPUP_GAP)
+                self.anchor_system_popup()
             elif self.mode in POPUPS:
                 GtkLayerShell.set_keyboard_mode(self.window, GtkLayerShell.KeyboardMode.EXCLUSIVE)
                 if self.mode == 'calendar':
                     GtkLayerShell.set_anchor(self.window, GtkLayerShell.Edge.TOP, True)
                     # The clock is centered in Waybar; unset horizontal anchors
                     # center its popup too, without extra geometry/IPC helpers.
-                    # Layer-shell already follows Waybar's 44 px reserved zone.
-                    GtkLayerShell.set_margin(self.window, GtkLayerShell.Edge.TOP, 10)
+                    # Layer-shell already follows Waybar's reserved zone.
+                    GtkLayerShell.set_margin(self.window, GtkLayerShell.Edge.TOP, POPUP_GAP)
             else:
                 GtkLayerShell.set_keyboard_mode(self.window, GtkLayerShell.KeyboardMode.NONE)
                 GtkLayerShell.set_anchor(self.window, GtkLayerShell.Edge.BOTTOM, True)
@@ -126,6 +134,7 @@ class DesktopUI(Gtk.Application):
         elif self.mode == 'system':
             from system_popup import SystemPanel
             panel = SystemPanel(self.window.destroy)
+            panel.set_size_request(SYSTEM_POPUP_WIDTH, -1)
             self.window.add(panel)
             self.buttons = [panel.close_button]
         else:
@@ -133,6 +142,25 @@ class DesktopUI(Gtk.Application):
             action = Gio.SimpleAction.new('level', GLib.VariantType.new('s'))
             action.connect('activate', self.update_osd)
             self.add_action(action)
+
+    def anchor_system_popup(self):
+        # Ask only on open; Waybar doesn't supply the click coordinate.
+        try:
+            cursor = json.loads(subprocess.check_output(
+                ['hyprctl', '-j', 'cursorpos'], text=True, timeout=0.35))
+            x, y = int(cursor['x']), int(cursor['y'])
+            monitor = self.window.get_display().get_monitor_at_point(x, y)
+            area = monitor.get_geometry()
+            if area.y <= y < area.y + 64:
+                GtkLayerShell.set_monitor(self.window, monitor)
+                GtkLayerShell.set_anchor(self.window, GtkLayerShell.Edge.LEFT, True)
+                GtkLayerShell.set_margin(self.window, GtkLayerShell.Edge.LEFT,
+                                         popup_left(x, area.x, area.width))
+                return
+        except (OSError, ValueError, KeyError, AttributeError, subprocess.SubprocessError):
+            pass
+        GtkLayerShell.set_anchor(self.window, GtkLayerShell.Edge.RIGHT, True)
+        GtkLayerShell.set_margin(self.window, GtkLayerShell.Edge.RIGHT, POPUP_GAP)
 
     @staticmethod
     def pass_pointer_input(window):

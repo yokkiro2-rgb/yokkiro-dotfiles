@@ -153,7 +153,9 @@
   "battery": {
     "format": "{icon}",
     "format-charging": "  {capacity}%",
-    "format-plugged": "  {capacity}%",
+    "format-plugged": "",
+    "format-plugged-warning": "{icon}  {capacity}%",
+    "format-plugged-critical": "{icon}  {capacity}%",
     "format-full": "{icon}",
     "format-icons": ["", "", "", "", ""],
     "format-warning": "{icon}  {capacity}%",
@@ -176,8 +178,7 @@
       "dnd-inhibited-none": ""
     },
     "return-type": "json",
-    "exec-if": "command -v swaync-client",
-    "exec": "swaync-client --subscribe-waybar",
+    "exec": "/usr/bin/python /home/yokkiro/.local/lib/yokkiro/notification_status.py",
     "exec-on-event": false,
     "on-click": "swaync-client --toggle-panel",
     "on-click-right": "swaync-client --toggle-dnd",

@@ -5,6 +5,7 @@ import re
 import unittest
 
 import bar_backend
+from desktop_ui import popup_left
 
 ROOT = Path.home() / '.config/waybar'
 BIN = str(Path.home() / '.local/bin') + '/'
@@ -95,7 +96,19 @@ class WaybarLayoutTests(unittest.TestCase):
         self.assertEqual(self.config['custom/laptop-profile']['exec'],
                          BIN + 'yokkiro-profiles status')
         self.assertEqual(self.config['custom/notification']['exec'],
-                         'swaync-client --subscribe-waybar')
+                         '/usr/bin/python ' + str(Path.home() / '.local/lib/yokkiro/notification_status.py'))
+
+    def test_battery_is_icon_only_except_when_charging_or_low(self):
+        battery = self.config['battery']
+        for state in ('format', 'format-plugged', 'format-full'):
+            self.assertNotIn('{capacity}', battery[state])
+        for state in ('charging', 'warning', 'critical', 'plugged-warning', 'plugged-critical'):
+            self.assertIn('{capacity}', battery['format-' + state])
+
+    def test_telemetry_popup_is_centered_on_click_and_clamped_to_edges(self):
+        self.assertEqual(popup_left(1650, 0, 1920), 1510)
+        self.assertEqual(popup_left(1, 0, 1920), 8)
+        self.assertEqual(popup_left(1919, 0, 1920), 1632)
 
     def test_audio_brightness_and_notification_actions_remain_available(self):
         expected = {

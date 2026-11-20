@@ -76,6 +76,12 @@ window#waybar.empty #window {
     box-shadow: none;
     text-shadow: none;
 }
+#workspaces button:not(.empty):not(.active) {
+    background-image: radial-gradient(circle closest-side, @yk_accent 99%, transparent 100%);
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-size: 4px 4px;
+}
 #workspaces button.active,
 #workspaces button.active:hover {
     color: @yk_on_accent;
@@ -136,20 +142,26 @@ window#waybar.empty #window {
 #network.disconnected,
 #network.disabled { color: @yk_danger; }
 #pulseaudio.muted { color: @yk_muted; }
-#battery.charging,
-#battery.plugged { color: @yk_good; }
-#battery.warning:not(.charging):not(.plugged) { color: @yk_warning; }
-#battery.critical:not(.charging):not(.plugged) { color: @yk_danger; }
+#battery.charging { color: @yk_good; }
+#battery.warning:not(.charging) { color: @yk_warning; }
+#battery.critical:not(.charging) { color: @yk_danger; }
 
 #custom-notification {
-    color: @yk_ink;
+    color: @yk_muted;
     font-size: 15px;
     padding: 0 10px;
     min-width: 18px;
 }
 #custom-notification:hover {
-    color: @yk_ink;
     background: alpha(@yk_accent, 0.15);
+}
+#custom-notification.unread {
+    color: @yk_accent;
+    border-color: alpha(@yk_accent, 0.55);
+    background: mix(@yk_surface, @yk_accent, 0.12);
+}
+#custom-notification.unread:hover {
+    background: mix(@yk_surface, @yk_accent, 0.18);
 }
 
 #custom-tray-toggle {
@@ -190,6 +202,17 @@ tooltip {
 }
 tooltip label { color: @yk_ink; padding: 5px; }
 
+/* YOKKIRO PALETTE START */
+@define-color yk_surface #f6ead5;
+@define-color yk_ink #3c2a18;
+@define-color yk_muted #674b2a;
+@define-color yk_accent #875511;
+@define-color yk_on_accent #ffffff;
+@define-color yk_danger #9b3442;
+@define-color yk_warning #7e510a;
+@define-color yk_good #345f3c;
+/* YOKKIRO PALETTE END */
+
 /* YOKKIRO BAR START */
 .modules-left, .modules-center, #apps, #custom-system, #controls, #laptop,
 #custom-notification { border-radius: 7px; }
@@ -204,14 +227,3 @@ tooltip label { color: @yk_ink; padding: 5px; }
 }
 #custom-tray-toggle { font-size: 18px; }
 /* YOKKIRO BAR END */
-
-/* YOKKIRO PALETTE START */
-@define-color yk_surface #f6ead5;
-@define-color yk_ink #3c2a18;
-@define-color yk_muted #674b2a;
-@define-color yk_accent #875511;
-@define-color yk_on_accent #ffffff;
-@define-color yk_danger #9b3442;
-@define-color yk_warning #7e510a;
-@define-color yk_good #345f3c;
-/* YOKKIRO PALETTE END */
