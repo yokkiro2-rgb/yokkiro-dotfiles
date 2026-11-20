@@ -1,4 +1,4 @@
-"""Read-only contracts for the Soft Graphite Waybar layout."""
+"""Read-only contracts for the Yokkiro Waybar layout."""
 import json
 from pathlib import Path
 import re
@@ -51,21 +51,22 @@ class WaybarLayoutTests(unittest.TestCase):
         if 'custom/notification' in right:
             self.assertEqual(right[-1], 'custom/notification')
 
-    def test_no_original_module_is_lost_or_duplicated(self):
+    def test_module_definitions_are_available_without_duplicates(self):
         modules = flattened(self.config, sum((self.config['modules-' + side]
                                              for side in ['left', 'center', 'right']), []))
         self.assertEqual(len(modules), len(set(modules)))
         original = {
-            'custom/launcher', 'hyprland/workspaces', 'clock', 'hyprland/language',
+            'hyprland/window', 'hyprland/workspaces', 'clock', 'hyprland/language',
             'network', 'backlight', 'pulseaudio', 'temperature', 'custom/laptop-profile',
             'battery', 'custom/notification', 'tray', 'custom/tray-toggle'}
         # Hidden modules keep their definitions, so they can be restored later.
         self.assertTrue(original.issubset(self.config))
         self.assertTrue(all(module in self.config or module in original for module in modules))
+        self.assertNotIn('custom/launcher', modules)
 
     def test_groups_are_horizontal_and_semantic(self):
         self.assertEqual(self.config['group/controls']['modules'],
-                         ['network', 'pulseaudio', 'backlight'])
+                         ['hyprland/language', 'network', 'pulseaudio', 'backlight'])
         self.assertEqual(self.config['group/laptop']['modules'],
                          ['temperature', 'custom/laptop-profile', 'battery'])
         for name in ['group/apps', 'group/controls', 'group/laptop']:
@@ -77,6 +78,14 @@ class WaybarLayoutTests(unittest.TestCase):
         self.assertTrue(group['drawer']['click-to-reveal'])
         self.assertNotIn('ignored-icons', self.config['tray'])
         self.assertNotIn('exec', self.config['custom/tray-toggle'])
+
+    def test_telemetry_is_started_only_by_clicking_the_static_icon(self):
+        module = self.config['custom/system']
+        self.assertTrue(module['on-click'].endswith('desktop_ui.py system'))
+        self.assertFalse(module['exec-on-event'])
+        self.assertTrue({'cpu', 'memory', 'disk', 'user', 'group/system'}.isdisjoint(self.config))
+        self.assertNotIn('exec', module)
+        self.assertNotIn('interval', module)
 
     def test_streams_are_not_replaced_with_polling_scripts(self):
         for name in ['custom/laptop-profile', 'custom/notification']:
@@ -114,6 +123,7 @@ class WaybarLayoutTests(unittest.TestCase):
     def test_panel_reserved_height_and_sensor_rate_are_preserved(self):
         if bar_backend.mode((ROOT / 'style.css').read_text()) == 'compact':
             self.assertEqual((self.config['height'], self.config['margin-top']), (30, 4))
+            self.assertGreater(bar_backend.baseline()['height'], self.config['height'])
         else:
             self.assertGreaterEqual(self.config['height'], 24)
         self.assertEqual(self.config['temperature']['interval'], 5)

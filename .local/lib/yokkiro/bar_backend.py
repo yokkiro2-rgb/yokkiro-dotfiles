@@ -14,18 +14,18 @@ BASELINE = Path.home() / '.config/yokkiro/bar-baseline.json'
 START = '/* YOKKIRO BAR START */'
 END = '/* YOKKIRO BAR END */'
 AREAS = {
-    'left': ('custom/launcher', 'hyprland/workspaces'),
+    'left': ('hyprland/workspaces', 'hyprland/window'),
     'center': ('clock',),
-    'right': ('group/apps', 'hyprland/language', 'group/controls',
+    'right': ('group/apps', 'custom/system', 'group/controls',
               'group/laptop', 'custom/notification'),
 }
 LABELS = {
-    'custom/launcher': ('Лаунчер', 'Кнопка запуска приложений'),
     'hyprland/workspaces': ('Рабочие столы', 'Номера рабочих столов'),
+    'hyprland/window': ('Активное окно', 'Заголовок рядом с рабочими столами'),
     'clock': ('Часы и дата', 'Календарь по нажатию'),
     'group/apps': ('Трей', 'Значки фоновых приложений'),
-    'hyprland/language': ('Раскладка', 'Текущий язык клавиатуры'),
-    'group/controls': ('Сеть, звук и яркость', 'Управление устройствами'),
+    'custom/system': ('Нагрузка', 'CPU, RAM, диск и аптайм по клику'),
+    'group/controls': ('Быстрые настройки', 'Раскладка, сеть, звук и яркость'),
     'group/laptop': ('Ноутбук', 'Температура, профиль, батарея'),
     'custom/notification': ('Уведомления', 'SwayNC и режим «Не беспокоить»'),
 }
@@ -146,16 +146,18 @@ def replace_geometry(text, settings):
 
 def compact_css():
     return """
-.modules-left, .modules-center, #apps, #controls, #laptop, #language,
+.modules-left, .modules-center, #apps, #custom-system, #controls, #laptop,
 #custom-notification { border-radius: 7px; }
-.modules-left { padding: 0 4px 0 1px; }
 .modules-center, #controls, #laptop { padding: 0 2px; }
-#custom-launcher { padding: 0 7px; font-size: 16px; }
-#clock { padding: 0 9px; font-size: 12px; }
-#workspaces button { padding: 0 4px; min-width: 19px; }
+#clock { padding: 0 9px; font-size: 14px; }
+#workspaces button { padding: 0 4px; margin: 3px 2px; min-width: 19px; }
+#window { padding: 0 9px; }
 #network, #backlight, #pulseaudio, #custom-laptop-profile, #battery,
 #temperature { padding-left: 5px; padding-right: 5px; }
-#language, #custom-notification, #custom-tray-toggle { padding-left: 7px; padding-right: 7px; }
+#language, #custom-notification, #custom-tray-toggle, #custom-system {
+  padding-left: 7px; padding-right: 7px;
+}
+#custom-tray-toggle { font-size: 18px; }
 """
 
 

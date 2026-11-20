@@ -6,12 +6,12 @@ from gi.repository import Gtk
 import bar_backend as backend
 
 PREVIEW = {
-    'custom/launcher': '◆',
     'hyprland/workspaces': '1  2  3',
+    'hyprland/window': 'Окно',
     'clock': 'Ср · 12:34',
     'group/apps': '⋯',
-    'hyprland/language': 'RU',
-    'group/controls': '◉  ♪  ☀',
+    'custom/system': '↗',
+    'group/controls': 'RU  ◉  ♪  ☀',
     'group/laptop': '◈  ▰',
     'custom/notification': '♧',
 }

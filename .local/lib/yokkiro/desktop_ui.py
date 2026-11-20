@@ -7,6 +7,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+POPUPS = ('power', 'quickmenu', 'calendar', 'system')
+
 
 def output(argv):
     return subprocess.run(argv, check=True, capture_output=True, text=True, timeout=4).stdout
@@ -48,8 +50,8 @@ def main():
         if args[1] not in ('volume', 'microphone', 'brightness') or not args[2].isdigit() or args[3] not in ('0', '1'):
             return 2
         args[0] = 'osd'
-    elif args not in (['power'], ['quickmenu'], ['calendar']):
-        print('Usage: desktop_ui.py power|quickmenu|calendar | osd volume|microphone|brightness up|down|mute', file=sys.stderr)
+    elif len(args) != 1 or args[0] not in POPUPS:
+        print('Usage: desktop_ui.py power|quickmenu|calendar|system | osd volume|microphone|brightness up|down|mute', file=sys.stderr)
         return 2
     app = DesktopUI(args[0])
     return app.run(['yokkiro-desktop-ui', *args[1:]])
@@ -81,7 +83,8 @@ class DesktopUI(Gtk.Application):
             Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
         self.window = Gtk.ApplicationWindow(application=self)
         self.window.set_name('yokkiro-' + self.mode)
-        self.window.set_title({'power': 'Питание', 'quickmenu': 'Быстрые настройки', 'calendar': 'Календарь'}.get(self.mode, 'Индикатор'))
+        self.window.set_title({'power': 'Питание', 'quickmenu': 'Быстрые настройки',
+                               'calendar': 'Календарь', 'system': 'Нагрузка системы'}.get(self.mode, 'Индикатор'))
         self.window.set_decorated(False)
         self.window.set_resizable(False)
         self.window.set_app_paintable(True)
@@ -92,7 +95,12 @@ class DesktopUI(Gtk.Application):
             GtkLayerShell.init_for_window(self.window)
             GtkLayerShell.set_namespace(self.window, 'yokkiro-' + self.mode)
             GtkLayerShell.set_layer(self.window, GtkLayerShell.Layer.OVERLAY)
-            if self.mode in ('power', 'quickmenu', 'calendar'):
+            if self.mode == 'system':
+                GtkLayerShell.set_keyboard_mode(self.window, GtkLayerShell.KeyboardMode.ON_DEMAND)
+                for edge in (GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.RIGHT):
+                    GtkLayerShell.set_anchor(self.window, edge, True)
+                    GtkLayerShell.set_margin(self.window, edge, 10)
+            elif self.mode in POPUPS:
                 GtkLayerShell.set_keyboard_mode(self.window, GtkLayerShell.KeyboardMode.EXCLUSIVE)
                 if self.mode == 'calendar':
                     GtkLayerShell.set_anchor(self.window, GtkLayerShell.Edge.TOP, True)
@@ -115,6 +123,11 @@ class DesktopUI(Gtk.Application):
             self.build_quick_menu()
         elif self.mode == 'calendar':
             self.build_calendar()
+        elif self.mode == 'system':
+            from system_popup import SystemPanel
+            panel = SystemPanel(self.window.destroy)
+            self.window.add(panel)
+            self.buttons = [panel.close_button]
         else:
             self.build_osd()
             action = Gio.SimpleAction.new('level', GLib.VariantType.new('s'))
@@ -129,7 +142,7 @@ class DesktopUI(Gtk.Application):
 
     def do_command_line(self, command_line):
         args = command_line.get_arguments()[1:]
-        if self.mode in ('power', 'quickmenu', 'calendar'):
+        if self.mode in POPUPS:
             if self.window.get_visible():
                 self.window.destroy()
             else:

@@ -1,6 +1,5 @@
 {
-  // Soft Graphite: navigation left, time centered, grouped status right.
-  // Native groups/drawer only; the existing status streams remain event-driven.
+  // Professional Cold: navigation and window title left, time centered, status right.
   "layer": "top",
   "position": "top",
   "height": 30,
@@ -11,11 +10,11 @@
   "fixed-center": true,
   "reload_style_on_change": true,
 
-  "modules-left": ["custom/launcher", "hyprland/workspaces"],
+  "modules-left": ["hyprland/workspaces", "hyprland/window"],
   "modules-center": ["clock"],
   "modules-right": [
     "group/apps",
-    "hyprland/language",
+    "custom/system",
     "group/controls",
     "group/laptop",
     "custom/notification"
@@ -34,7 +33,14 @@
 
   "group/controls": {
     "orientation": "horizontal",
-    "modules": ["network", "pulseaudio", "backlight"]
+    "modules": ["hyprland/language", "network", "pulseaudio", "backlight"]
+  },
+
+  "custom/system": {
+    "format": "",
+    "tooltip-format": "Система: CPU, память, диск и время работы\nНажми, чтобы раскрыть или свернуть",
+    "exec-on-event": false,
+    "on-click": "/usr/bin/python /home/yokkiro/.local/lib/yokkiro/desktop_ui.py system"
   },
 
   "group/laptop": {
@@ -57,12 +63,6 @@
     "tooltip-format": "{long}\nСмена раскладки: Alt + Shift"
   },
 
-  "custom/launcher": {
-    "format": "◆",
-    "tooltip-format": "Открыть меню приложений (Win + Space)",
-    "on-click": "fuzzel"
-  },
-
   "hyprland/workspaces": {
     "format": "{name}",
     "on-click": "activate",
@@ -70,10 +70,17 @@
     "persistent-workspaces": { "*": [1, 2, 3] }
   },
 
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 32,
+    "tooltip": true,
+    "tooltip-format": "{title}"
+  },
+
   "clock": {
     "locale": "ru_RU.utf8",
-    "format": "<span weight='600'>{0:L%a, %d %b}</span>  <span alpha='55%'>·</span>  <span weight='700'>{0:%H:%M}</span>",
-    "format-alt": "{:L%A, %d.%m.%Y  ·  %H:%M}",
+    "format": "<span size='small' alpha='85%'>{0:L%a, %d %b}  ·  </span><span weight='700'>{0:%H:%M}</span>",
+    "format-alt": "<span size='small' alpha='85%'>{0:L%A, %d.%m.%Y}  ·  </span><span weight='700'>{0:%H:%M}</span>",
     "format-alt-click": "click-right",
     "on-click": "/home/yokkiro/.local/bin/yokkiro-calendar",
     "tooltip-format": "{:L%A, %d %B %Y}\nЛКМ: календарь · ПКМ: полная дата"

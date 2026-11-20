@@ -192,10 +192,10 @@ def system_badges(ctx, snapshot, palette):
                      'Noto Sans 13px', foreground)
 
 
-def stacked_clock(ctx, now):
+def stacked_clock(ctx, now, palette):
     font = 'Big Shoulders 160px @wght=620,opsz=72'
-    for row, (digits, foreground) in enumerate(((now.strftime('%H'), '#e1e0e0'),
-                                               (now.strftime('%M'), '#8a8989'))):
+    for row, (digits, foreground) in enumerate(((now.strftime('%H'), palette.surface),
+                                               (now.strftime('%M'), palette.secondary))):
         fitted_label(ctx, digits, 0, row * (DIGIT_HEIGHT + DIGIT_GAP),
                      STACK_WIDTH, DIGIT_HEIGHT, font, foreground)
 
@@ -218,7 +218,7 @@ def paint(ctx, width, height, now, snapshot, palette, system=True, clock=True):
             else:
                 system_bars(ctx, snapshot, palette)
         elif palette.secondary:
-            stacked_clock(ctx, now)
+            stacked_clock(ctx, now, palette)
         else:
             card(ctx, 0, HERO_HEIGHT, palette)
             label(ctx, now.strftime('%H:%M'), 16, TIME_TOP, 'Montserrat Bold 73',

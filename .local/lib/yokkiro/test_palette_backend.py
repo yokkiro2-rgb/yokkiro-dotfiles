@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import bar_backend
 import palette_backend as backend
 
 
@@ -20,14 +21,15 @@ class PaletteTests(unittest.TestCase):
             'BORDER': backend.BORDER_HEADER,
             'KITTY': '# Personal colors\nselection_background #454545\nbackground_opacity 0.86\n',
             'FUZZEL': '[main]\nfont=Custom Font\n[colors]\n' +
-                      ''.join(f'{key}={value}\n' for key, value in backend.FUZZEL_DEFAULT.items()) +
+                      ''.join(f'{key}={value}\n' for key, value in backend.fuzzel_colors('cold').items()) +
                       '[border]\nwidth=3\n',
             'LOCK': 'background {\n    path = /user/wallpaper.png\n}\n'
                     'shape {\n    color = rgba(252, 247, 239, 0.28)\n    rounding = 0\n}\n'
-                    'label {\n    color = rgba(72, 67, 63, 0.96)\n}\n'
+                    'label {\n    text = <span line_height="97280" foreground="#334455">%M</span>\n'
+                    '    color = rgba(72, 67, 63, 0.96)\n}\n'
                     'input-field {\n' +
                     ''.join(f'    {key} = {value}\n'
-                            for key, value in backend.LOCK_DEFAULT['input-field'].items()) +
+                            for key, value in backend.lock_colors('cold')['input-field'].items()) +
                     '    dots_size = 0.16\n}\n',
         }
         self.paths = {}
@@ -45,6 +47,9 @@ class PaletteTests(unittest.TestCase):
         reload_service = patch.object(backend, 'reload_swaync')
         self.reload_service = reload_service.start()
         self.addCleanup(reload_service.stop)
+        waybar = patch.object(bar_backend, 'reload_waybar')
+        self.reload_waybar = waybar.start()
+        self.addCleanup(waybar.stop)
         for name in ('reload_border', 'reload_kitty'):
             setting = patch.object(backend, name)
             setattr(self, name, setting.start())
@@ -52,15 +57,14 @@ class PaletteTests(unittest.TestCase):
 
     def test_reading_and_previewing_palette_does_not_write_anything(self):
         with patch.object(backend, 'atomic_write') as write:
-            self.assertEqual(backend.active(), 'graphite')
-            self.assertFalse(backend.apply('graphite'))
+            self.assertEqual(backend.active(), 'cold')
             self.assertIn('sky-wheat', backend.PALETTES)
             self.assertEqual(backend.rgb(backend.PALETTES['sage'].accent), (86, 118, 95))
         write.assert_not_called()
         self.reload_service.assert_not_called()
         self.assertFalse(backend.STATE.exists())
 
-    def test_apply_reapply_and_default_restore_only_managed_colors(self):
+    def test_apply_reapply_and_switch_only_managed_colors(self):
         self.assertTrue(backend.apply('sage'))
         self.assertEqual(backend.active(), 'sage')
         for name in ('WAYBAR', 'SWAYNC', 'SETTINGS', 'DESKTOP'):
@@ -83,22 +87,27 @@ class PaletteTests(unittest.TestCase):
         self.assertEqual(self.paths['WAYBAR'].read_text().count(backend.START), 1)
         self.assertTrue(backend.apply('graphite'))
         self.assertEqual(backend.active(), 'graphite')
-        for name, content in self.originals.items():
-            self.assertEqual(self.paths[name].read_text(), content, name)
+        for name in ('WAYBAR', 'SWAYNC', 'SETTINGS', 'DESKTOP'):
+            value = self.paths[name].read_text()
+            self.assertTrue(value.startswith(self.originals[name]))
+            self.assertNotIn('#975f72', value)
+        self.assertIn('#414141', self.paths['WAYBAR'].read_text())
 
-    def test_two_tone_focus_and_terminal_selection_follow_palette_and_revert(self):
+    def test_wheat_focus_lock_clock_and_terminal_selection_follow_palette(self):
         backend.apply('sky-wheat')
-        self.assertIn('#clock { color: #2e69cd; }', backend.WAYBAR.read_text())
-        self.assertIn('active_border = "rgb(2e69cd)"', backend.BORDER.read_text())
+        self.assertIn('@define-color yk_accent #875511;', backend.WAYBAR.read_text())
+        self.assertIn('active_border = "rgb(875511)"', backend.BORDER.read_text())
+        self.assertIn('foreground="#dfb675">%M', backend.LOCK.read_text())
         self.assertTrue(backend.KITTY.read_text().startswith(self.originals['KITTY']))
-        self.assertIn('selection_background #2e69cd\nselection_foreground #ffffff',
+        self.assertIn('selection_background #875511\nselection_foreground #ffffff',
                       backend.KITTY.read_text())
         self.assertFalse(backend.apply('sky-wheat'))
         self.reload_border.assert_called_once()
         self.reload_kitty.assert_called_once()
+        self.reload_waybar.assert_called_once()
         backend.apply('graphite')
-        self.assertEqual(backend.BORDER.read_text(), self.originals['BORDER'])
-        self.assertEqual(backend.KITTY.read_text(), self.originals['KITTY'])
+        self.assertIn('active_border = "rgb(414141)"', backend.BORDER.read_text())
+        self.assertNotIn('#875511', backend.KITTY.read_text())
 
     def test_rejected_border_restores_preceding_palette_and_kitty(self):
         backend.apply('sky')
@@ -145,8 +154,8 @@ class PaletteTests(unittest.TestCase):
         backend.apply('sky')
         self.assertIn('#my-custom-module { padding: 12px; }', self.paths['WAYBAR'].read_text())
         backend.apply('graphite')
-        self.assertEqual(self.paths['WAYBAR'].read_text(),
-                         self.originals['WAYBAR'] + '#my-custom-module { padding: 12px; }\n')
+        self.assertEqual(backend.css_block(self.paths['WAYBAR'].read_text(), ''),
+                          self.originals['WAYBAR'] + '#my-custom-module { padding: 12px; }\n')
 
     def test_invalid_input_and_corrupted_css_are_rejected_before_write(self):
         with patch.object(backend, 'atomic_write') as write:
@@ -160,14 +169,13 @@ class PaletteTests(unittest.TestCase):
         write.assert_not_called()
         self.reload_service.assert_not_called()
 
-    def test_palette_accents_are_readable_against_white(self):
-        def luminance(hex_color):
-            channels = [value / 255 for value in backend.rgb(hex_color)]
-            linear = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
-                      for x in channels]
-            return sum(a * b for a, b in zip((0.2126, 0.7152, 0.0722), linear))
+    def test_all_palettes_have_readable_text_and_active_states(self):
         for name, palette in backend.PALETTES.items():
-            self.assertGreaterEqual(1.05 / (luminance(palette.accent) + 0.05), 4.5, name)
+            colors = backend.roles(palette)
+            for role in ('ink', 'muted', 'accent', 'warning', 'danger', 'good'):
+                self.assertGreaterEqual(backend.contrast(colors[role], palette.surface), 4.5,
+                                        (name, role))
+            self.assertGreaterEqual(backend.contrast(colors['on_accent'], palette.accent), 4.5, name)
 
 
 if __name__ == '__main__':

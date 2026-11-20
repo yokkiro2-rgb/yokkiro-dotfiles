@@ -14,7 +14,7 @@ class PalettePage(Gtk.Box):
         self.selected = self.current
         self.busy = False
 
-        intro = Gtk.Label(label='Цвета рабочего стола, панели, активного окна и выделения в Kitty.',
+        intro = Gtk.Label(label='Палитра панели, уведомлений, меню, экрана блокировки и активного окна.',
                           xalign=0)
         intro.get_style_context().add_class('settings-muted')
         self.pack_start(intro, False, False, 0)

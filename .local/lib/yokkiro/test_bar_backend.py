@@ -16,17 +16,18 @@ CONFIG = '''{
   "margin-left": 12,
   "margin-right": 12,
   "spacing": 8,
-  "modules-left": ["custom/launcher", "hyprland/workspaces"],
+  "modules-left": ["hyprland/workspaces", "hyprland/window"],
   "modules-center": ["clock"],
   "modules-right": [
     "group/apps",
-    "hyprland/language",
+    "custom/system",
     "group/controls",
     "group/laptop",
     "custom/notification"
   ],
   "group/apps": {"modules": ["custom/tray-toggle", "tray"]},
-  "group/controls": {"modules": ["network", "pulseaudio", "backlight"]},
+  "custom/system": {"format": "↗", "on-click": "open-system-panel"},
+  "group/controls": {"modules": ["hyprland/language", "network", "pulseaudio", "backlight"]},
   "group/laptop": {"modules": ["temperature", "custom/laptop-profile", "battery"]},
   "clock": {"format": "{0:%H:%M}"}
 }
@@ -73,15 +74,17 @@ class BarBackendTests(unittest.TestCase):
         self.assertFalse(self.baseline.exists())
 
     def test_compact_and_hidden_groups_restore_full_original(self):
-        desired = self.requested(mode='compact', **{'group/apps': True,
+        desired = self.requested(mode='compact', **{'custom/system': True, 'group/apps': True,
                                                     'group/laptop': True})
         self.assertTrue(backend.apply(desired))
         data = self.parsed(self.config.read_text())
         self.assertEqual(data['height'], 30)
         self.assertEqual(data['margin-top'], 4)
         self.assertNotIn('group/apps', data['modules-right'])
+        self.assertNotIn('custom/system', data['modules-right'])
         self.assertNotIn('group/laptop', data['modules-right'])
         self.assertEqual(data['group/apps']['modules'], ['custom/tray-toggle', 'tray'])
+        self.assertEqual(data['custom/system']['on-click'], 'open-system-panel')
         self.assertEqual(data['group/laptop']['modules'][-1], 'battery')
         self.assertIn('// Keep this user comment.', self.config.read_text())
         self.assertEqual(backend.current(), desired)
@@ -109,7 +112,7 @@ class BarBackendTests(unittest.TestCase):
         right = backend.modules(self.config.read_text())['right']
         self.assertLess(right.index('custom/weather'), right.index('group/controls'))
         self.assertEqual(self.parsed(self.config.read_text())['group/controls']['modules'],
-                         ['network', 'pulseaudio', 'backlight'])
+                         ['hyprland/language', 'network', 'pulseaudio', 'backlight'])
 
     def test_custom_original_geometry_is_restored_after_compact(self):
         changed = CONFIG.replace('"height": 36', '"height": 39')
@@ -156,8 +159,8 @@ class BarBackendTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             backend.apply(self.requested(mode='compact'))
         self.config.write_text(CONFIG.replace(
-            '"modules-left": ["custom/launcher", "hyprland/workspaces"]',
-            '"modules-left": ["custom/launcher", "hyprland/workspaces", "clock"]'))
+            '"modules-left": ["hyprland/workspaces", "hyprland/window"]',
+            '"modules-left": ["hyprland/workspaces", "hyprland/window", "clock"]'))
         with self.assertRaises(ValueError):
             backend.apply(self.requested(mode='compact'))
         self.reloader.assert_not_called()

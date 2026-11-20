@@ -1,6 +1,4 @@
-/* Soft Daylight — light frosted pills on the bright wallpaper.
-   Navigation left, time centered, grouped status right; matches the
-   light hyprlock / Bibata Ice rest of the desktop. */
+/* Yokkiro — layout independent of the selected palette. */
 * {
     font-family: "Noto Sans", "DejaVu Sans", "Font Awesome 7 Free", "Font Awesome 7 Brands", sans-serif;
     font-size: 13px;
@@ -11,7 +9,7 @@
 
 window#waybar {
     background: transparent;
-    color: #2a3140;
+    color: @yk_ink;
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -20,104 +18,111 @@ window#waybar {
 .modules-left,
 .modules-center,
 #apps,
+#custom-system,
 #controls,
 #laptop,
-#language,
 #custom-notification {
-    background: rgba(248, 247, 243, 0.84);
-    border: 1px solid rgba(42, 49, 64, 0.12);
-    border-radius: 10px;
-    box-shadow: 0 1px 4px rgba(31, 37, 49, 0.16);
+    background: alpha(@yk_surface, 0.97);
+    border: 1px solid alpha(@yk_accent, 0.30);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
-.modules-left { padding: 0 6px 0 2px; }
+.modules-left {
+    border: none;
+    box-shadow: inset 0 0 0 1px alpha(@yk_accent, 0.30), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
 .modules-center { padding: 0 3px; }
 .modules-right { background: transparent; padding: 0; box-shadow: none; }
 #controls, #laptop { padding: 0 3px; }
 #apps { padding: 0 2px; }
-#apps.expanded { background: rgba(248, 247, 243, 0.94); }
+#apps.expanded { background: @yk_surface; }
 
-#custom-launcher {
-    color: #3c4454;
-    font-size: 18px;
-    padding: 0 11px;
-    margin: 4px 0;
-    border-right: 1px solid rgba(42, 49, 64, 0.12);
+#window {
+    color: @yk_muted;
+    font-size: 12px;
+    padding: 0 12px;
+    margin: 5px 0;
+    border-left: 1px solid alpha(@yk_accent, 0.26);
 }
-#custom-launcher:hover { color: #12161f; }
+window#waybar.empty #window {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
 
-#workspaces { margin: 4px 0; padding: 0 1px; }
+#workspaces { padding: 0 3px; }
 #workspaces button {
-    color: #5c6675;
+    color: @yk_ink;
     background: transparent;
     background-image: none;
     box-shadow: none;
     text-shadow: none;
     outline: none;
     border: none;
-    border-radius: 6px;
+    border-radius: 5px;
     min-width: 22px;
     padding: 0 6px;
-    margin: 0 2px;
+    margin: 4px 2px;
     font-size: 12px;
     font-weight: 700;
-    transition: background-color 120ms ease, color 120ms ease;
+    transition: background-color 140ms ease, color 140ms ease;
 }
-#workspaces button.empty { color: #97a0af; }
+#workspaces button.empty { color: @yk_muted; }
 #workspaces button:hover {
-    color: #12161f;
-    background: rgba(42, 49, 64, 0.07);
+    color: @yk_ink;
+    background: alpha(@yk_accent, 0.15);
     background-image: none;
     box-shadow: none;
     text-shadow: none;
 }
 #workspaces button.active,
 #workspaces button.active:hover {
-    color: #f2f0eb;
-    background: #2a3140;
+    color: @yk_on_accent;
+    background: @yk_accent;
     font-weight: 700;
 }
 #workspaces button.urgent {
-    color: #a94c55;
-    background: rgba(169, 76, 85, 0.14);
+    color: @yk_danger;
+    background: alpha(@yk_danger, 0.13);
 }
 
 #clock {
-    color: #1f2531;
+    color: @yk_ink;
     font-family: "Montserrat", "Noto Sans", sans-serif;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     font-feature-settings: "tnum";
     padding: 0 14px;
 }
 
 #temperature {
-    color: #5c6675;
+    color: @yk_muted;
     font-size: 12px;
     padding: 0 8px;
     margin: 4px 0;
-    border-right: 1px solid rgba(42, 49, 64, 0.12);
+    border-right: 1px solid alpha(@yk_accent, 0.24);
 }
-#temperature.warning { color: #9a7024; }
-#temperature.critical { color: #b0575f; }
+#temperature.warning { color: @yk_warning; }
+#temperature.critical { color: @yk_danger; }
 
-/* Separate semantic groups; children have hover feedback, not nested pills. */
 #network,
 #backlight,
 #pulseaudio,
 #custom-laptop-profile,
 #battery {
-    color: #2a3140;
+    color: @yk_ink;
     padding: 0 8px;
     margin: 4px 0;
-    border-radius: 6px;
+    border-radius: 5px;
     background: transparent;
-    transition: background-color 120ms ease, color 120ms ease;
+    transition: background-color 140ms ease, color 140ms ease;
 }
 #language {
-    color: #454e5e;
+    color: @yk_muted;
     font-size: 11px;
     font-weight: 700;
-    padding: 0 10px;
+    padding: 0 6px;
     min-width: 18px;
 }
 #network:hover,
@@ -125,35 +130,40 @@ window#waybar {
 #pulseaudio:hover,
 #custom-laptop-profile:hover,
 #battery:hover {
-    color: #12161f;
-    background: rgba(42, 49, 64, 0.07);
+    color: @yk_ink;
+    background: alpha(@yk_accent, 0.15);
 }
 #network.disconnected,
-#network.disabled { color: #a95c5c; }
-#pulseaudio.muted { color: #8b95a5; }
+#network.disabled { color: @yk_danger; }
+#pulseaudio.muted { color: @yk_muted; }
 #battery.charging,
-#battery.plugged { color: #4f7a52; }
-#battery.warning:not(.charging):not(.plugged) { color: #9a7024; }
-#battery.critical:not(.charging):not(.plugged) { color: #b0575f; }
+#battery.plugged { color: @yk_good; }
+#battery.warning:not(.charging):not(.plugged) { color: @yk_warning; }
+#battery.critical:not(.charging):not(.plugged) { color: @yk_danger; }
 
-/* Same pill as everything else; it used to have its own lighter fill. */
 #custom-notification {
-    color: #2a3140;
+    color: @yk_ink;
     font-size: 15px;
     padding: 0 10px;
     min-width: 18px;
 }
 #custom-notification:hover {
-    color: #12161f;
-    background: rgba(42, 49, 64, 0.07);
+    color: @yk_ink;
+    background: alpha(@yk_accent, 0.15);
 }
 
 #custom-tray-toggle {
-    color: #454e5e;
+    color: @yk_muted;
     font-size: 20px;
     padding: 0 8px;
 }
-#custom-tray-toggle:hover { color: #12161f; }
+#custom-system {
+    color: @yk_muted;
+    font-size: 13px;
+    padding: 0 10px;
+}
+#custom-tray-toggle:hover,
+#custom-system:hover { color: @yk_accent; }
 
 #tray {
     padding: 0 8px 0 3px;
@@ -161,56 +171,47 @@ window#waybar {
     background: transparent;
 }
 #tray menu {
-    background: rgba(250, 250, 248, 0.98);
-    color: #2a3140;
-    border: 1px solid rgba(42, 49, 64, 0.12);
+    background: alpha(@yk_surface, 0.99);
+    color: @yk_ink;
+    border: 1px solid alpha(@yk_accent, 0.30);
     border-radius: 8px;
     padding: 5px;
 }
 #tray menu menuitem:hover {
-    background: rgba(42, 49, 64, 0.08);
+    background: alpha(@yk_accent, 0.15);
     border-radius: 5px;
 }
 
 tooltip {
-    background: rgba(250, 250, 248, 0.98);
-    color: #2a3140;
-    border: 1px solid rgba(42, 49, 64, 0.12);
+    background: alpha(@yk_surface, 0.99);
+    color: @yk_ink;
+    border: 1px solid alpha(@yk_accent, 0.30);
     border-radius: 8px;
 }
-tooltip label { color: #2a3140; padding: 5px; }
+tooltip label { color: @yk_ink; padding: 5px; }
 
 /* YOKKIRO BAR START */
-.modules-left, .modules-center, #apps, #controls, #laptop, #language,
+.modules-left, .modules-center, #apps, #custom-system, #controls, #laptop,
 #custom-notification { border-radius: 7px; }
-.modules-left { padding: 0 4px 0 1px; }
 .modules-center, #controls, #laptop { padding: 0 2px; }
-#custom-launcher { padding: 0 7px; font-size: 16px; }
-#clock { padding: 0 9px; font-size: 12px; }
-#workspaces button { padding: 0 4px; min-width: 19px; }
+#clock { padding: 0 9px; font-size: 14px; }
+#workspaces button { padding: 0 4px; margin: 3px 2px; min-width: 19px; }
+#window { padding: 0 9px; }
 #network, #backlight, #pulseaudio, #custom-laptop-profile, #battery,
 #temperature { padding-left: 5px; padding-right: 5px; }
-#language, #custom-notification, #custom-tray-toggle { padding-left: 7px; padding-right: 7px; }
+#language, #custom-notification, #custom-tray-toggle, #custom-system {
+  padding-left: 7px; padding-right: 7px;
+}
+#custom-tray-toggle { font-size: 18px; }
 /* YOKKIRO BAR END */
 
 /* YOKKIRO PALETTE START */
-
-window#waybar, #network, #backlight, #pulseaudio, #battery,
-#custom-laptop-profile, #custom-notification { color: #172e4a; }
-#clock { color: #2e69cd; }
-.modules-left, .modules-center, #apps, #controls, #laptop, #language,
-#custom-notification { background: rgba(242, 247, 255, 0.88);
-  border-color: rgba(46, 105, 205, 0.20); }
-#apps.expanded { background: rgba(242, 247, 255, 0.95); }
-#custom-launcher { color: #2e69cd; border-color: rgba(46, 105, 205, 0.20); }
-#workspaces button { color: #455c76; }
-#workspaces button.active, #workspaces button.active:hover {
-  background: #2e69cd; color: #ffffff; }
-#workspaces button:hover, #network:hover, #backlight:hover, #pulseaudio:hover,
-#custom-laptop-profile:hover, #battery:hover, #custom-notification:hover {
-  background: rgba(46, 105, 205, 0.12); color: #172e4a; }
-#language, #temperature, #custom-tray-toggle { color: #455c76; }
-#tray menu, tooltip { background: rgba(242, 247, 255, 0.98);
-  color: #172e4a; border-color: rgba(46, 105, 205, 0.22); }
-tooltip label { color: #172e4a; }
+@define-color yk_surface #f6ead5;
+@define-color yk_ink #3c2a18;
+@define-color yk_muted #674b2a;
+@define-color yk_accent #875511;
+@define-color yk_on_accent #ffffff;
+@define-color yk_danger #9b3442;
+@define-color yk_warning #7e510a;
+@define-color yk_good #345f3c;
 /* YOKKIRO PALETTE END */
