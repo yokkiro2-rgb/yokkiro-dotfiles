@@ -97,7 +97,7 @@ class PaletteTests(unittest.TestCase):
         backend.apply('sky-wheat')
         self.assertIn('@define-color yk_accent #875511;', backend.WAYBAR.read_text())
         self.assertIn('active_border = "rgb(875511)"', backend.BORDER.read_text())
-        self.assertIn('foreground="#dfb675">%M', backend.LOCK.read_text())
+        self.assertIn('foreground="##dfb675">%M', backend.LOCK.read_text())
         self.assertTrue(backend.KITTY.read_text().startswith(self.originals['KITTY']))
         self.assertIn('selection_background #875511\nselection_foreground #ffffff',
                       backend.KITTY.read_text())
@@ -106,6 +106,7 @@ class PaletteTests(unittest.TestCase):
         self.reload_kitty.assert_called_once()
         self.reload_waybar.assert_called_once()
         backend.apply('graphite')
+        self.assertIn('foreground="##414141">%M', backend.LOCK.read_text())
         self.assertIn('active_border = "rgb(414141)"', backend.BORDER.read_text())
         self.assertNotIn('#875511', backend.KITTY.read_text())
 

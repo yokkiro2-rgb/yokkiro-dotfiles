@@ -189,8 +189,10 @@ def replace_lock(text, values, minute_color=None):
             raise ValueError(f'В hyprlock.conf отсутствует блок {kind}.')
         body = block.group('body')
         if kind == 'label' and minute_color:
+            # Hyprlang starts a comment at a single # even inside quoted markup.
+            escaped_color = minute_color.replace('#', '##')
             body = re.sub(r'(?m)(^[ \t]*text[ \t]*=.*<span line_height="\d+" foreground=")[^"]+(">%M</span>)',
-                          lambda m: m[1] + minute_color + m[2], body)
+                          lambda m: m[1] + escaped_color + m[2], body)
         for key, value in entries.items():
             pattern = re.compile(r'(?m)^([ \t]*' + re.escape(key) + r'[ \t]*=[ \t]*)[^\r\n]*')
             body, count = pattern.subn(lambda match: match.group(1) + value, body)
