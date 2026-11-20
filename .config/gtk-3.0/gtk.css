@@ -1,16 +1,9 @@
-/* Yokkiro — Sky Blue */
+/* Yokkiro — GTK accents follow the active palette. */
 
-@define-color accent_bg_color #82baff;
-@define-color accent_fg_color #173b64;
-@define-color accent_color #478ee6;
-
-@define-color theme_selected_bg_color #a5cfff;
-@define-color theme_selected_fg_color #173b64;
-
-@define-color view_selected_bg_color #d6eaff;
-@define-color view_selected_fg_color #234c7d;
-
-selection {
-    background-color: #a5cfff;
-    color: #173b64;
-}
+/* YOKKIRO PALETTE START */
+@define-color accent_bg_color #875511;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #875511;
+@define-color theme_selected_bg_color #875511;
+@define-color theme_selected_fg_color #ffffff;
+/* YOKKIRO PALETTE END */

@@ -96,9 +96,9 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 2.4, bezier = "crisp
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 -- Dialogs/tools are floating; other windows use normal tiling.
--- Keep Thunar's light theme, with just a little background showing through.
+-- Let a little background show through Thunar in either GTK theme.
 hl.window_rule({
-    name = "thunar-light-transparency",
+    name = "thunar-transparency",
     match = { class = "^(thunar|Thunar)$" },
     opacity = "0.97 0.95",
 })
@@ -149,8 +149,8 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
--- Start on workspace 3 (Kitty) on the built-in laptop display.
--- Chromium and Telegram will open silently on workspaces 1 and 2.
+-- Keep workspace 3 as the initial desktop; it starts without an app.
+-- Chromium and Kitty open silently on workspaces 1 and 2.
 hl.workspace_rule({ workspace = "3", monitor = "eDP-1", default = true })
 
 -- One startup hook per session. Reloading doesn't duplicate apps.
@@ -164,6 +164,7 @@ end)
 hl.layer_rule({ match = { namespace = "^yokkiro-switcher$" }, no_anim = true })
 
 hl.on("hyprland.start", function()
+    hl.exec_cmd("/usr/bin/python /home/yokkiro/.local/lib/yokkiro/palette_backend.py --sync-app-theme")
     hl.exec_cmd("/home/yokkiro/.local/bin/yokkiro-switcher serve")
     hl.exec_cmd("/home/yokkiro/.local/bin/yokkiro-profiles watch")
     hl.exec_cmd("waybar")
@@ -177,8 +178,7 @@ hl.on("hyprland.start", function()
 
     -- Start personal apps on separate workspaces, without stealing focus.
     hl.exec_cmd("chromium", { workspace = "1 silent" })
-    hl.exec_cmd("Telegram", { workspace = "2 silent" })
-    hl.exec_cmd("kitty", { workspace = "3 silent" })
+    hl.exec_cmd("kitty", { workspace = "2 silent" })
 end)
 
 -- Applications

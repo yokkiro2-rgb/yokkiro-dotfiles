@@ -442,7 +442,7 @@ class Settings(Gtk.Application):
             button.connect('clicked', lambda _, action=action: action())
             links.pack_start(button, True, True, 0)
         box.pack_start(links, False, False, 0)
-        self.link(box, 'Тема приложений (GTK)', 'Системные приложения через nwg-look',
+        self.link(box, 'Шрифты и значки (GTK)', 'Режим оформления GTK задаётся в разделе «Палитра»',
                   lambda: self.launch(['nwg-look']))
 
     def widget_changed(self, key, value):

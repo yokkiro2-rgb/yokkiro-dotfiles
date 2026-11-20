@@ -1,2 +1,16 @@
 /* @import url('libadwaita.css'); */
 /* @import url('libadwaita-tweaks.css'); */
+
+/* YOKKIRO PALETTE START */
+@define-color accent_bg_color #875511;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #875511;
+:root {
+  --accent-bg-color: #875511;
+  --accent-fg-color: #ffffff;
+  --accent-color: #875511;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --accent-color: #b99c75; }
+}
+/* YOKKIRO PALETTE END */

@@ -6,7 +6,10 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+import sys
 import tempfile
+
+import app_theme
 
 
 @dataclass(frozen=True)
@@ -35,6 +38,7 @@ PALETTES = {
 DEFAULT = 'cold'
 
 HOME = Path.home()
+APP_CONFIG = HOME / '.config'
 STATE = HOME / '.config/yokkiro/palette.json'
 WAYBAR = HOME / '.config/waybar/style.css'
 SWAYNC = HOME / '.config/swaync/style.css'
@@ -78,8 +82,12 @@ def on_accent(p):
     return max(('#0d1419', '#ffffff'), key=lambda color: contrast(color, p.accent))
 
 
+def is_dark(p):
+    return luminance(p.surface) < 0.18
+
+
 def roles(p):
-    dark = luminance(p.surface) < 0.18
+    dark = is_dark(p)
     return {
         'surface': p.surface,
         'ink': p.ink,
@@ -136,6 +144,59 @@ def swaync_tokens(p):
         channels = ', '.join(map(str, rgb(colors[name])))
         lines.append(f'  --yk-{name}-rgb: {channels};')
     return ':root {\n' + '\n'.join(lines) + '\n}'
+
+
+def app_accent_text(color, dark):
+    # Keep a legible foreground accent against typical Adwaita surfaces, even
+    # for GTK4 apps that choose a different light/dark mode than the desktop.
+    background = '#36363a' if dark else '#ebebed'
+    channels = rgb(color)
+    target = 255 if dark else 0
+    for percent in range(0, 101, 2):
+        shade = '#' + ''.join(f'{round(c + (target - c) * percent / 100):02x}' for c in channels)
+        if contrast(shade, background) >= 4.5:
+            return shade
+    return '#ffffff' if dark else '#000000'
+
+
+def app_css(p, gtk4=False):
+    light_ink = app_accent_text(p.accent, False)
+    dark_ink = app_accent_text(p.accent, True)
+    ink = dark_ink if is_dark(p) else light_ink
+    foreground = on_accent(p)
+    shared = (f'@define-color accent_bg_color {p.accent};\n'
+              f'@define-color accent_fg_color {foreground};\n'
+              f'@define-color accent_color {ink};')
+    if not gtk4:
+        return shared + f"""
+@define-color theme_selected_bg_color {p.accent};
+@define-color theme_selected_fg_color {foreground};
+"""
+    return shared + f"""
+:root {{
+  --accent-bg-color: {p.accent};
+  --accent-fg-color: {foreground};
+  --accent-color: {light_ink};
+}}
+@media (prefers-color-scheme: dark) {{
+  :root {{ --accent-color: {dark_ink}; }}
+}}
+"""
+
+
+def app_file_updates(p, read):
+    dark = is_dark(p)
+    updates = {}
+    for version in ('3.0', '4.0'):
+        directory = APP_CONFIG / ('gtk-' + version)
+        ini, css = directory / 'settings.ini', directory / 'gtk.css'
+        updates[ini] = app_theme.gtk_ini(read(ini) or '', dark)
+        updates[css] = css_block(read(css) or '', app_css(p, gtk4=version == '4.0'))
+    xsettings = APP_CONFIG / 'xsettingsd/xsettingsd.conf'
+    text = read(xsettings)
+    if text is not None:
+        updates[xsettings] = app_theme.xsettings_conf(text, dark)
+    return updates
 
 
 def fuzzel_colors(palette_id):
@@ -245,6 +306,10 @@ def reload_kitty():
 
 
 def reload_changed(paths):
+    if APP_CONFIG / 'xsettingsd/xsettingsd.conf' in paths:
+        # No daemon is started on Wayland; refresh X11 clients only if present.
+        subprocess.run(['pkill', '-HUP', '-u', str(os.getuid()), '-x', 'xsettingsd'],
+                       check=False, timeout=3)
     if WAYBAR in paths:
         from bar_backend import reload_waybar
         reload_waybar()
@@ -281,8 +346,20 @@ def apply(palette_id):
         old[KITTY] = KITTY.read_text(encoding='utf-8')
         selection = f'selection_background {p.accent}\nselection_foreground {on_accent(p)}'
         changes[KITTY] = managed_block(old[KITTY], selection, *KITTY_MARKERS)
+
+    def read_app(path):
+        if path.is_symlink():
+            raise ValueError(f'Настройки приложения находятся по символьной ссылке: {path}')
+        try:
+            old[path] = path.read_text(encoding='utf-8')
+        except FileNotFoundError:
+            old[path] = None
+        return old[path]
+
+    changes.update(app_file_updates(p, read_app))
+    session = app_theme.SessionSettings(is_dark(p))
     if old_state is not None and active() == palette_id and all(
-            old[path] == text for path, text in changes.items()):
+            old[path] == text for path, text in changes.items()) and not session.changes:
         return False
     written = []
     try:
@@ -291,18 +368,29 @@ def apply(palette_id):
                 atomic_write(path, text)
                 written.append(path)
         atomic_write(STATE, json.dumps({'palette': palette_id}, ensure_ascii=False) + '\n')
+        session.apply()
         reload_changed(written)
     except Exception:
         for path in reversed(written):
-            atomic_write(path, old[path])
+            if old[path] is None:
+                path.unlink(missing_ok=True)
+            else:
+                atomic_write(path, old[path])
         if old_state is None:
             STATE.unlink(missing_ok=True)
         else:
             atomic_write(STATE, old_state)
         try:
+            session.rollback()
             reload_changed(written)
         except Exception:
             pass
         raise
     # GTK helper windows load the new stylesheet on open.
     return True
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] != ['--sync-app-theme']:
+        raise SystemExit('Usage: palette_backend.py --sync-app-theme')
+    app_theme.SessionSettings(is_dark(PALETTES[active()])).apply()

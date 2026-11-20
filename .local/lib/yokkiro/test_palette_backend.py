@@ -13,6 +13,13 @@ class PaletteTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory(dir='/tmp/opencode')
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
+        app_config = patch.object(backend, 'APP_CONFIG', self.root / 'app-config')
+        self.app_config = app_config.start()
+        self.addCleanup(app_config.stop)
+        session = patch.object(backend.app_theme, 'SessionSettings')
+        self.session = session.start()
+        self.session.return_value.changes = {}
+        self.addCleanup(session.stop)
         originals = {
             'WAYBAR': '/* Custom header */\n#clock { color: #abc; }\n',
             'SWAYNC': ':root { --cc-bg: #eee; }\n/* custom */\n',
@@ -132,6 +139,27 @@ class PaletteTests(unittest.TestCase):
         self.assertEqual(backend.STATE.read_bytes(), old_state)
         self.assertEqual(self.reload_service.call_count, 2)
 
+    def test_app_theme_tracks_palette_and_rollback_restores_gtk_settings(self):
+        gtk3 = self.app_config / 'gtk-3.0/settings.ini'
+        gtk4 = self.app_config / 'gtk-4.0/gtk.css'
+        gtk3.parent.mkdir(parents=True)
+        gtk3.write_text('[Settings]\ngtk-icon-theme-name=custom-icons\n')
+        backend.apply('cold')
+        self.session.assert_called_with(True)
+        self.assertIn('gtk-theme-name=adw-gtk3-dark', gtk3.read_text())
+        self.assertIn('--accent-bg-color: #4fc3f7;', gtk4.read_text())
+        backend.apply('sky-wheat')
+        self.session.assert_called_with(False)
+        self.assertIn('gtk-icon-theme-name=custom-icons', gtk3.read_text())
+        self.assertIn('gtk-theme-name=adw-gtk3\n', gtk3.read_text())
+        self.assertIn('--accent-bg-color: #875511;', gtk4.read_text())
+        before = gtk3.read_bytes(), gtk4.read_bytes()
+        self.reload_service.side_effect = [RuntimeError('reload error'), None]
+        with self.assertRaises(RuntimeError):
+            backend.apply('cold')
+        self.session.return_value.rollback.assert_called_once()
+        self.assertEqual((gtk3.read_bytes(), gtk4.read_bytes()), before)
+
     def test_file_write_failure_restores_user_css(self):
         original = backend.atomic_write
         before = {name: path.read_bytes() for name, path in self.paths.items()}
@@ -177,6 +205,9 @@ class PaletteTests(unittest.TestCase):
                 self.assertGreaterEqual(backend.contrast(colors[role], palette.surface), 4.5,
                                         (name, role))
             self.assertGreaterEqual(backend.contrast(colors['on_accent'], palette.accent), 4.5, name)
+            for dark, surface in ((False, '#ebebed'), (True, '#36363a')):
+                foreground = backend.app_accent_text(palette.accent, dark)
+                self.assertGreaterEqual(backend.contrast(foreground, surface), 4.5, (name, dark))
 
 
 if __name__ == '__main__':

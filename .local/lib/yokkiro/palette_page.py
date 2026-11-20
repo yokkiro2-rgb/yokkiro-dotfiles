@@ -14,8 +14,9 @@ class PalettePage(Gtk.Box):
         self.selected = self.current
         self.busy = False
 
-        intro = Gtk.Label(label='Палитра панели, уведомлений, меню, экрана блокировки и активного окна.',
+        intro = Gtk.Label(label='Палитра рабочего стола задаёт светлый или тёмный режим и акцент GTK.',
                           xalign=0)
+        intro.set_line_wrap(True)
         intro.get_style_context().add_class('settings-muted')
         self.pack_start(intro, False, False, 0)
 
