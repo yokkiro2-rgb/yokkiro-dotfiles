@@ -7,6 +7,7 @@
 !/.local/
 !/Pictures/
 !/packaging/
+!/arch-hyprland/
 /.config/*
 !/.config/hypr/
 !/.config/waybar/

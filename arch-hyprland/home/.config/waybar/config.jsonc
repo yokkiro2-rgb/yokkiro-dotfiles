@@ -1,0 +1,190 @@
+{
+  // Professional Cold: navigation and window title left, time centered, status right.
+  "layer": "top",
+  "position": "top",
+  "height": 30,
+  "margin-top": 4,
+  "margin-left": 8,
+  "margin-right": 8,
+  "spacing": 5,
+  "fixed-center": true,
+  "reload_style_on_change": true,
+
+  "modules-left": ["hyprland/workspaces", "hyprland/window"],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "group/apps",
+    "custom/system",
+    "group/controls",
+    "group/laptop",
+    "custom/notification"
+  ],
+
+  "group/apps": {
+    "orientation": "horizontal",
+    "drawer": {
+      "transition-duration": 120,
+      "click-to-reveal": true,
+      "transition-left-to-right": false,
+      "children-class": "tray-drawer"
+    },
+    "modules": ["custom/tray-toggle", "tray"]
+  },
+
+  "group/controls": {
+    "orientation": "horizontal",
+    "modules": ["hyprland/language", "network", "pulseaudio", "backlight"]
+  },
+
+  "custom/system": {
+    "format": "",
+    "tooltip-format": "Система: CPU, память, диск и время работы\nНажми, чтобы раскрыть или свернуть",
+    "exec-on-event": false,
+    "on-click": "/usr/bin/python @HOME@/.local/lib/yokkiro/desktop_ui.py system"
+  },
+
+  "group/laptop": {
+    "orientation": "horizontal",
+    "modules": ["temperature", "custom/laptop-profile", "battery"]
+  },
+
+  "custom/tray-toggle": {
+    "format": "⋯",
+    "tooltip-format": "Приложения в трее\nНажми, чтобы раскрыть или свернуть",
+    "exec-on-event": false
+  },
+
+  "hyprland/language": {
+    "format": "{}",
+    "format-en": "EN",
+    "format-ru": "RU",
+    "tooltip": true,
+    "tooltip-format": "{long}\nСмена раскладки: Alt + Shift"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "on-click": "activate",
+    "sort-by-number": true,
+    "persistent-workspaces": { "*": [1, 2, 3] }
+  },
+
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 32,
+    "tooltip": true,
+    "tooltip-format": "{title}"
+  },
+
+  "clock": {
+    "locale": "ru_RU.utf8",
+    "format": "<span size='small' alpha='85%'>{0:L%a, %d %b}  ·  </span><span weight='700'>{0:%H:%M}</span>",
+    "format-alt": "<span size='small' alpha='85%'>{0:L%A, %d.%m.%Y}  ·  </span><span weight='700'>{0:%H:%M}</span>",
+    "format-alt-click": "click-right",
+    "on-click": "@HOME@/.local/bin/yokkiro-calendar",
+    "tooltip-format": "{:L%A, %d %B %Y}\nЛКМ: календарь · ПКМ: полная дата"
+  },
+
+  "temperature": {
+    "interval": 5,
+    "format": "",
+    "format-warning": " {temperatureC}°",
+    "format-critical": " {temperatureC}°",
+    "tooltip-format": "Температура процессора: {temperatureC}°C",
+    "warning-threshold": 80,
+    "critical-threshold": 90
+  },
+
+  "network": {
+    "format-wifi": "",
+    "format-ethernet": "",
+    "format-linked": "",
+    "format-disconnected": "",
+    "format-disabled": "",
+    "tooltip-format-wifi": "Wi-Fi: {essid}\nСигнал: {signalStrength}%\nIP: {ipaddr}\nЛКМ: выбрать сеть · ПКМ: расширенные настройки",
+    "tooltip-format-ethernet": "Ethernet: {ifname}\nIP: {ipaddr}",
+    "tooltip-format-disconnected": "Сеть отключена",
+    "on-click": "@HOME@/.local/bin/yokkiro-settings wifi",
+    "on-click-right": "nm-connection-editor"
+  },
+
+  "backlight": {
+    "format": "☀",
+    "tooltip-format": "Яркость: {percent}%\nЛКМ: центр управления · колёсико: ±5%",
+    "on-click": "@HOME@/.local/bin/yokkiro-control-center",
+    "on-scroll-up": "@HOME@/.local/bin/yokkiro-osd brightness up",
+    "on-scroll-down": "@HOME@/.local/bin/yokkiro-osd brightness down"
+  },
+
+  "pulseaudio": {
+    "format": "{icon}",
+    "format-muted": "  выкл",
+    "format-icons": {
+      "headphone": "",
+      "headset": "",
+      "default": ["", "", ""]
+    },
+    "tooltip-format": "Громкость: {volume}%\nЛКМ: устройства и приложения · СКМ: полный микшер\nПКМ: вкл/выкл звук",
+    "on-click": "@HOME@/.local/bin/yokkiro-audio",
+    "on-click-middle": "pavucontrol",
+    "on-click-right": "@HOME@/.local/bin/yokkiro-osd volume mute",
+    "on-scroll-up": "@HOME@/.local/bin/yokkiro-osd volume up",
+    "on-scroll-down": "@HOME@/.local/bin/yokkiro-osd volume down",
+    "scroll-step": 5
+  },
+
+  "custom/laptop-profile": {
+    "format": "{icon}",
+    "return-type": "json",
+    "exec": "@HOME@/.local/bin/yokkiro-profiles status",
+    "exec-on-event": false,
+    "tooltip": true,
+    "on-click": "@HOME@/.local/bin/yokkiro-profiles",
+    "format-icons": {
+      "performance": "",
+      "balanced": "",
+      "power-saver": ""
+    }
+  },
+
+  "battery": {
+    "format": "{icon}",
+    "format-charging": "  {capacity}%",
+    "format-plugged": "",
+    "format-plugged-warning": "{icon}  {capacity}%",
+    "format-plugged-critical": "{icon}  {capacity}%",
+    "format-full": "{icon}",
+    "format-icons": ["", "", "", "", ""],
+    "format-warning": "{icon}  {capacity}%",
+    "format-critical": "{icon}  {capacity}%",
+    "format-time": "{H} ч {M} мин",
+    "tooltip-format": "Аккумулятор: {capacity}%\n{timeTo}",
+    "states": { "warning": 25, "critical": 12 }
+  },
+
+  "custom/notification": {
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "",
+      "none": "",
+      "dnd-notification": "",
+      "dnd-none": "",
+      "inhibited-notification": "",
+      "inhibited-none": "",
+      "dnd-inhibited-notification": "",
+      "dnd-inhibited-none": ""
+    },
+    "return-type": "json",
+    "exec": "/usr/bin/python @HOME@/.local/lib/yokkiro/notification_status.py",
+    "exec-on-event": false,
+    "on-click": "swaync-client --toggle-panel",
+    "on-click-right": "swaync-client --toggle-dnd",
+    "tooltip": true,
+    "escape": true
+  },
+
+  "tray": {
+    "icon-size": 15,
+    "spacing": 7
+  }
+}

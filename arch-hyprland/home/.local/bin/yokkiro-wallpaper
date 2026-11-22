@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Reload replaces the resident helper, including versions without a quit action.
+# Validate the state before touching the existing process.
+state_pattern='^[a-zA-Z0-9_.:;-]+$'
+if [[ ${1:-} == reload ]]; then
+    [[ ${2:-} =~ $state_pattern ]] || exit 2
+    mapfile -t previous < <(pgrep -u "$UID" -f '^/usr/bin/python @HOME@/.local/lib/yokkiro/wallpaper_ui.py( |$)')
+    if ((${#previous[@]})); then
+        kill -TERM "${previous[@]}" 2>/dev/null || true
+        for ((attempt = 0; attempt < 40; attempt++)); do
+            running=0
+            for pid in "${previous[@]}"; do
+                if kill -0 "$pid" 2>/dev/null; then running=1; fi
+            done
+            ((running)) || break
+            sleep 0.05
+        done
+        if ((running)); then exit 1; fi
+    fi
+    exec /usr/bin/python @HOME@/.local/lib/yokkiro/wallpaper_ui.py "$2"
+fi
+if [[ ${1:-serve} == serve ]]; then
+    exec /usr/bin/python @HOME@/.local/lib/yokkiro/wallpaper_ui.py serve
+fi
+# The compositor sends only monitor names, integer coordinates and 0/1 flags.
+if [[ ${1:-} =~ $state_pattern ]]; then
+    if gapplication action local.yokkiro.wallpaper state "'$1'" 2>/dev/null; then
+        exit 0
+    fi
+    exec /usr/bin/python @HOME@/.local/lib/yokkiro/wallpaper_ui.py "$1"
+fi
+exit 2

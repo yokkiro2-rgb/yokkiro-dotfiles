@@ -1,0 +1,258 @@
+/* Yokkiro — notification layout independent of the selected palette. */
+:root {
+  --cc-bg: rgba(var(--yk-surface-rgb), 0.96);
+  --noti-border-color: rgba(var(--yk-accent-rgb), 0.35);
+  --noti-bg: var(--yk-surface-rgb);
+  --noti-bg-alpha: 0.96;
+  --noti-bg-darker: rgba(var(--yk-surface-rgb), 0.96);
+  --noti-bg-hover: rgba(var(--yk-accent-rgb), 0.12);
+  --noti-bg-focus: rgba(var(--yk-accent-rgb), 0.12);
+  --noti-close-bg: transparent;
+  --noti-close-bg-hover: rgba(var(--yk-accent-rgb), 0.18);
+  --text-color: var(--yk-ink);
+  --text-color-disabled: var(--yk-muted);
+  --bg-selected: var(--yk-accent);
+  --border: 1px solid var(--noti-border-color);
+  --border-radius: 8px;
+  --notification-icon-size: 28px;
+  --notification-app-icon-size: 12px;
+  --notification-group-icon-size: 18px;
+  --notification-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --font-size-body: 13px;
+  --font-size-summary: 14px;
+  --hover-transition: background 140ms ease;
+  --hover-tranistion: var(--hover-transition);
+  --group-collapse-transition: opacity 140ms ease;
+  --group-collapse-tranistion: var(--group-collapse-transition);
+}
+
+* {
+  font-family: "Noto Sans", "DejaVu Sans", "Font Awesome 7 Free", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.control-center {
+  background: var(--cc-bg);
+  border: var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+.control-center .control-center-list-placeholder {
+  color: var(--yk-muted);
+  opacity: 1;
+  font-size: 13px;
+  min-height: 0;
+  padding: 14px 8px;
+}
+.widget { margin: 0; padding: 4px 6px; min-height: 0; }
+.widget-title > label {
+  color: var(--yk-ink);
+  font-family: "Montserrat", "Noto Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+.widget-title > button {
+  background: transparent;
+  color: var(--yk-muted);
+  border: none;
+  box-shadow: none;
+  min-height: 0;
+  min-width: 0;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.widget-title > button:hover {
+  background: rgba(var(--yk-accent-rgb), 0.15);
+  color: var(--yk-ink);
+}
+.widget-title > button label { font-size: 12px; font-weight: 700; }
+
+.notification-row .notification-background { padding: 4px 6px; }
+.notification-row .notification-background .notification {
+  border: var(--border);
+  border-radius: 8px;
+  box-shadow: var(--notification-shadow);
+}
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 7px 8px;
+  min-height: 0;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+  margin: 2px 6px 2px 0;
+  border-radius: 5px;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .app-icon {
+  margin: 2px;
+  -gtk-icon-shadow: none;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--yk-ink);
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--yk-ink);
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--yk-muted);
+  margin-right: 20px;
+}
+.control-center .notification-row .notification-background { padding: 3px 2px; }
+.control-center .notification-row .notification-background .notification {
+  background: rgba(var(--yk-accent-rgb), 0.06);
+  border-color: rgba(var(--yk-accent-rgb), 0.28);
+}
+.notification-row .notification-background .notification.critical {
+  border-color: rgba(var(--yk-danger-rgb), 0.60);
+}
+.notification-group.collapsed .notification-row .notification {
+  background-color: rgba(var(--yk-surface-rgb), 0.94);
+}
+.notification-row .notification-background .notification .notification-alt-actions { padding: 2px 4px 4px; }
+.notification-row .notification-background .notification .notification-action { margin: 2px; }
+.notification-action > button {
+  background: rgba(var(--yk-accent-rgb), 0.10);
+  color: var(--yk-ink);
+  border: none;
+  border-radius: 5px;
+  min-height: 0;
+  padding: 4px 8px;
+  box-shadow: none;
+}
+.notification-action > button:hover { background: rgba(var(--yk-accent-rgb), 0.18); color: var(--yk-ink); }
+.close-button {
+  background: transparent;
+  color: var(--yk-muted);
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin-top: 7px;
+  margin-right: 8px;
+  border-radius: 5px;
+}
+.close-button:hover { color: var(--yk-ink); background: rgba(var(--yk-accent-rgb), 0.18); }
+.notification-group .notification-group-headers { margin: 2px 6px; }
+.notification-group .notification-group-headers .notification-group-header {
+  font-size: 12px;
+  color: var(--yk-muted);
+}
+
+.widget-label.control-heading { margin: 2px 4px 8px; }
+.widget-label.control-heading > label {
+  color: var(--yk-ink);
+  font-family: "Montserrat", "Noto Sans", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+.widget-buttons-grid { padding: 0; margin: 0 0 8px; }
+.widget-buttons-grid flowboxchild { padding: 3px; }
+.widget-buttons-grid button {
+  background: rgba(var(--yk-accent-rgb), 0.08);
+  background-image: none;
+  color: var(--yk-ink);
+  border: 1px solid rgba(var(--yk-accent-rgb), 0.25);
+  border-radius: 6px;
+  padding: 8px 12px;
+  min-height: 30px;
+  box-shadow: none;
+  text-shadow: none;
+  outline: none;
+  transition: background-color 120ms ease;
+}
+.widget-buttons-grid button label {
+  font-family: "Noto Sans", "Font Awesome 7 Free", "Font Awesome 7 Brands", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+.widget-buttons-grid.connectivity button { min-width: 132px; }
+.widget-buttons-grid button:hover,
+.widget-buttons-grid button:focus {
+  background: rgba(var(--yk-accent-rgb), 0.18);
+  color: var(--yk-ink);
+}
+.widget-buttons-grid button:checked,
+.widget-buttons-grid button.active {
+  background: rgba(var(--yk-accent-rgb), 0.25);
+  border-color: rgba(var(--yk-accent-rgb), 0.45);
+  color: var(--yk-ink);
+}
+.widget-buttons-grid.tools { margin-top: 3px; margin-bottom: 10px; }
+.widget-buttons-grid.tools button { min-width: 77px; min-height: 20px; padding: 6px 8px; }
+.widget-buttons-grid.tools button label { font-size: 12px; font-weight: 700; color: var(--yk-muted); }
+.widget-buttons-grid.media { margin: 0 0 2px; padding: 0; min-height: 0; }
+.widget-buttons-grid.media flowboxchild { padding: 0 2px; }
+.widget-buttons-grid.media button {
+  min-height: 0;
+  padding: 2px 4px;
+  border-radius: 5px;
+}
+.widget-buttons-grid.media button label { font-size: 15px; }
+.widget-volume, .widget-backlight { padding: 0 7px; margin: 3px 0; }
+.widget-volume label, .widget-backlight label {
+  color: var(--yk-muted);
+  font-family: "Noto Sans", "Font Awesome 7 Free", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 96px;
+}
+.control-center scale { padding: 9px 4px; }
+.control-center scale trough {
+  background: rgba(var(--yk-accent-rgb), 0.25);
+  min-height: 4px;
+  border: none;
+  border-radius: 4px;
+}
+.control-center scale highlight { background: var(--yk-accent); border: none; border-radius: 4px; }
+.control-center scale slider {
+  background: var(--yk-ink);
+  border: none;
+  box-shadow: none;
+  min-width: 10px;
+  min-height: 10px;
+  margin: -3px 0;
+}
+.widget-dnd { padding: 8px 7px; margin: 4px 0; color: var(--yk-ink); font-weight: 700; }
+.widget-dnd > switch {
+  background: rgba(var(--yk-accent-rgb), 0.25);
+  border: 1px solid rgba(var(--yk-accent-rgb), 0.30);
+  border-radius: 12px;
+  min-height: 20px;
+  min-width: 36px;
+}
+.widget-dnd > switch:checked { background: var(--yk-accent); }
+.widget-dnd > switch slider {
+  background: var(--yk-ink);
+  border: none;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.widget-dnd > switch:checked slider { background: var(--yk-on_accent); }
+.widget-title {
+  padding-top: 10px;
+  border-top: 1px solid rgba(var(--yk-accent-rgb), 0.25);
+}
+
+/* YOKKIRO PALETTE START */
+:root {
+  --yk-surface: #f6ead5;
+  --yk-ink: #3c2a18;
+  --yk-muted: #674b2a;
+  --yk-accent: #875511;
+  --yk-on_accent: #ffffff;
+  --yk-danger: #9b3442;
+  --yk-warning: #7e510a;
+  --yk-good: #345f3c;
+  --yk-surface-rgb: 246, 234, 213;
+  --yk-accent-rgb: 135, 85, 17;
+  --yk-danger-rgb: 155, 52, 66;
+}
+/* YOKKIRO PALETTE END */

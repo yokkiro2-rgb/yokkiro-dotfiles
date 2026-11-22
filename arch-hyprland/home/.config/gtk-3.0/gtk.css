@@ -1,0 +1,9 @@
+/* Yokkiro — GTK accents follow the active palette. */
+
+/* YOKKIRO PALETTE START */
+@define-color accent_bg_color #875511;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #875511;
+@define-color theme_selected_bg_color #875511;
+@define-color theme_selected_fg_color #ffffff;
+/* YOKKIRO PALETTE END */

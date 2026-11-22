@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+program=@HOME@/.local/lib/yokkiro/picker_ui.py
+style=@HOME@/.config/yokkiro/desktop-ui.css
+if [[ -n ${XDG_RUNTIME_DIR:-} ]]; then
+    stamp="$XDG_RUNTIME_DIR/yokkiro-switcher-version"
+    if [[ ! -e $stamp || $program -nt $stamp || $style -nt $stamp ]]; then
+        exec 9> "$XDG_RUNTIME_DIR/yokkiro-switcher-update.lock"
+        flock -x 9
+        if [[ ! -e $stamp || $program -nt $stamp || $style -nt $stamp ]]; then
+            pkill -u "$UID" -f '^/usr/bin/python @HOME@/.local/lib/yokkiro/picker_ui.py switcher( |$)' 2>/dev/null || true
+            : > "$stamp"
+        fi
+        exec 9>&-
+    fi
+fi
+if [[ ${1:-} == serve ]]; then
+    exec /usr/bin/python "$program" switcher serve
+fi
+# Use a small native D-Bus client instead of starting Python for every Alt+Tab.
+action=next
+[[ ${1:-} == back ]] && action=back
+if gapplication action local.yokkiro.switcher "$action" 2>/dev/null; then
+    exit 0
+fi
+# Cold-start fallback for sessions where the daemon has not been started yet.
+exec /usr/bin/python "$program" switcher "$@"

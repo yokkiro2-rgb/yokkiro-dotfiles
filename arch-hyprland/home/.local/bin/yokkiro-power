@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec /usr/bin/python @HOME@/.local/lib/yokkiro/desktop_ui.py power

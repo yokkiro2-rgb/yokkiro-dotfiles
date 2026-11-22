@@ -1,0 +1,133 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "ignore-gtk-theme": true,
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "top",
+  "control-center-exclusive-zone": true,
+  "layer-shell": true,
+  "layer-shell-cover-screen": true,
+  "cssPriority": "user",
+  "control-center-margin-top": 8,
+  "control-center-margin-bottom": 12,
+  "control-center-margin-right": 8,
+  "control-center-margin-left": 12,
+  "notification-2fa-action": true,
+  "notification-inline-replies": false,
+  "notification-body-image-height": 100,
+  "notification-body-image-width": 200,
+  "timeout": 5,
+  "timeout-low": 5,
+  "timeout-critical": 0,
+  "fit-to-screen": false,
+  "relative-timestamps": true,
+  "control-center-width": 380,
+  "control-center-height": -1,
+  "notification-window-width": 300,
+  "keyboard-shortcuts": true,
+  "notification-grouping": true,
+  "image-visibility": "when-available",
+  "transition-time": 160,
+  "hide-on-clear": false,
+  "hide-on-action": true,
+  "text-empty": "Пока пусто",
+  "script-fail-notify": true,
+  "widgets": [
+    "label#control-heading",
+    "buttons-grid#connectivity",
+    "volume",
+    "backlight",
+    "buttons-grid#media",
+    "dnd",
+    "buttons-grid#tools",
+    "title",
+    "notifications"
+  ],
+  "widget-config": {
+    "label#control-heading": {
+      "text": "Центр управления",
+      "max-lines": 1
+    },
+    "buttons-grid#connectivity": {
+      "buttons-per-row": 2,
+      "actions": [
+        {
+          "label": "   Wi-Fi",
+          "type": "toggle",
+          "command": "@HOME@/.local/bin/yokkiro-control set wifi",
+          "update-command": "@HOME@/.local/bin/yokkiro-control state wifi"
+        },
+        {
+          "label": "   Bluetooth",
+          "type": "toggle",
+          "command": "@HOME@/.local/bin/yokkiro-control set bluetooth",
+          "update-command": "@HOME@/.local/bin/yokkiro-control state bluetooth"
+        },
+        {
+          "label": "Выбрать сеть   ›",
+          "command": "@HOME@/.local/bin/yokkiro-settings wifi"
+        },
+        {
+          "label": "⚙   Настройки",
+          "command": "@HOME@/.local/bin/yokkiro-settings"
+        }
+      ]
+    },
+    "volume": {
+      "label": "  Громкость",
+      "show-per-app": false
+    },
+    "backlight": {
+      "label": "☀  Яркость",
+      "device": "intel_backlight",
+      "subsystem": "backlight",
+      "min": 5
+    },
+    "buttons-grid#media": {
+      "buttons-per-row": 3,
+      "actions": [
+        {
+          "label": "⏮",
+          "command": "@HOME@/.local/bin/yokkiro-control media previous"
+        },
+        {
+          "label": "⏯",
+          "command": "@HOME@/.local/bin/yokkiro-control media toggle"
+        },
+        {
+          "label": "⏭",
+          "command": "@HOME@/.local/bin/yokkiro-control media next"
+        }
+      ]
+    },
+    "dnd": {
+      "text": "Не беспокоить"
+    },
+    "buttons-grid#tools": {
+      "buttons-per-row": 3,
+      "actions": [
+        {
+          "label": "Звук",
+          "command": "@HOME@/.local/bin/yokkiro-control launch audio"
+        },
+        {
+          "label": "Профиль",
+          "command": "@HOME@/.local/bin/yokkiro-control launch profiles"
+        },
+        {
+          "label": "Питание",
+          "command": "@HOME@/.local/bin/yokkiro-control launch power"
+        }
+      ]
+    },
+    "title": {
+      "text": "Уведомления",
+      "clear-all-button": true,
+      "button-text": "Очистить"
+    },
+    "notifications": {
+      "vexpand": false
+    }
+  }
+}

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Copy the selected area first; saving to disk is optional.
+set -euo pipefail
+umask 077
+
+log_directory="${XDG_STATE_HOME:-$HOME/.local/state}/yokkiro"
+if mkdir -p -- "$log_directory"; then
+    exec 2>> "$log_directory/screenshot.log"
+fi
+
+report_error() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a 'Скриншот' -u critical 'Скриншот' "$1"
+    fi
+}
+
+# Escape cancels the entire operation without capturing the full screen.
+if ! geometry=$(slurp -b 0c172980 -c 83b6ffff -s 83b6ff18 -w 2); then
+    exit 0
+fi
+[[ -n $geometry ]] || exit 0
+
+shot=$(mktemp --tmpdir="${XDG_RUNTIME_DIR:-/tmp}" yokkiro-screenshot-XXXXXX.png)
+trap 'rm -f -- "$shot"' EXIT
+if ! grim -g "$geometry" "$shot"; then
+    report_error 'Не удалось захватить выбранную область.'
+    exit 1
+fi
+if ! wl-copy --type image/png < "$shot"; then
+    report_error 'Не удалось скопировать изображение в буфер.'
+    exit 1
+fi
+
+pictures=$(xdg-user-dir PICTURES 2>/dev/null) || pictures="$HOME/Pictures"
+[[ -n $pictures ]] || pictures="$HOME/Pictures"
+directory="$pictures/Screenshots"
+if ! mkdir -p -- "$directory"; then
+    directory="$pictures"
+fi
+filename="$directory/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"
+if destination=$(zenity --file-selection --save \
+    --title='Сохранить скриншот — копия уже в буфере' \
+    --filename="$filename" --file-filter='PNG | *.png'); then
+    :
+else
+    status=$?
+    if [[ $status != 1 ]]; then
+        report_error 'Не удалось открыть диалог сохранения. Скриншот остался в буфере обмена.'
+    fi
+    exit 0
+fi
+[[ -n $destination ]] || exit 0
+[[ ${destination,,} == *.png ]] || destination+='.png'
+if ! cp -- "$shot" "$destination"; then
+    report_error 'Файл не сохранён. Скриншот остался в буфере обмена.'
+    exit 1
+fi

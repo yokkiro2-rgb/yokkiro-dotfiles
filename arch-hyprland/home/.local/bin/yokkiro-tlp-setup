@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Move runtime power profiles from power-profiles-daemon to TLP.
+# Safe to rerun: it repairs a leftover PPD process and a failed tlp-pd.
+# Run as the normal desktop user; sudo asks for the password.
+set -euo pipefail
+
+if [[ ${EUID} -eq 0 ]]; then
+    printf 'Run without sudo: yokkiro-tlp-setup\n' >&2
+    exit 1
+fi
+
+printf '==> Checking for competing power daemons\n'
+for unit in tuned.service tuned-ppd.service auto-cpufreq.service \
+            thermald.service cpupower.service; do
+    if systemctl is-active --quiet "$unit" 2>/dev/null; then
+        printf 'Refusing to continue: %s is active and competes with TLP.\n' "$unit" >&2
+        printf 'Stop/disable it first, then rerun this script.\n' >&2
+        exit 1
+    fi
+done
+
+printf '\n==> Pausing the panel profile watcher\n'
+pattern="$HOME/.local/lib/yokkiro/comfort_backend.py\$"
+if pgrep -f "$pattern" >/dev/null; then
+    pkill -f "$pattern" || true
+    sleep 0.3
+fi
+
+printf '\n==> Stopping and blocking power-profiles-daemon\n'
+# Mask first: this also blocks D-Bus activation while the unit is still loaded.
+sudo systemctl mask power-profiles-daemon.service 2>/dev/null || true
+sudo systemctl stop power-profiles-daemon.service 2>/dev/null || true
+sudo pkill -f '^/usr/lib/power-profiles-daemon$' 2>/dev/null || true
+sudo systemctl reset-failed power-profiles-daemon.service 2>/dev/null || true
+
+printf '\n==> Replacing the package\n'
+installed="$(pacman -Qq power-profiles-daemon 2>/dev/null || true)"
+if [[ "$installed" == "power-profiles-daemon" ]]; then
+    sudo pacman -Rns --noconfirm power-profiles-daemon
+fi
+sudo pacman -S --needed --noconfirm tlp-pd
+
+printf '\n==> Keeping one runtime controller: the Yokkiro panel\n'
+if sudo test -e /etc/tlp.d/90-yokkiro-profiles.conf; then
+    sudo cp -a /etc/tlp.d/90-yokkiro-profiles.conf \
+        "/etc/tlp.d/90-yokkiro-profiles.conf.bak.$(date +%Y%m%d-%H%M%S)"
+fi
+sudo tee /etc/tlp.d/90-yokkiro-profiles.conf >/dev/null <<'EOF'
+# Yokkiro: TLP applies a quiet baseline, the settings panel switches profiles.
+# Automatic AC/battery switching is handled by yokkiro-profiles when enabled.
+TLP_AUTO_SWITCH=0
+TLP_PROFILE_DEFAULT=SAV
+EOF
+
+printf '\n==> Enabling TLP and its profile daemon\n'
+sudo systemctl enable tlp.service tlp-pd.service
+sudo systemctl reset-failed tlp-pd.service 2>/dev/null || true
+sudo systemctl restart tlp.service
+sudo systemctl start tlp-pd.service
+sleep 1
+
+printf '\n==> Verifying the single owner of the profile interface\n'
+if pgrep -f '^/usr/lib/power-profiles-daemon$' >/dev/null; then
+    printf 'Error: the old power-profiles-daemon process is still running.\n' >&2
+    exit 1
+fi
+owner_pid="$(busctl --system status org.freedesktop.UPower.PowerProfiles 2>/dev/null |
+    awk -F= '$1 == "PID" {print $2; exit}')"
+main_pid="$(systemctl show -p MainPID --value tlp-pd.service 2>/dev/null || true)"
+if [[ -z "$owner_pid" || "$owner_pid" == "0" ||
+      "$main_pid" == "0" || "$owner_pid" != "$main_pid" ]]; then
+    printf 'Error: D-Bus owner PID %s does not match tlp-pd MainPID %s.\n' \
+        "${owner_pid:-none}" "${main_pid:-none}" >&2
+    systemctl status tlp-pd.service --no-pager >&2 || true
+    exit 1
+fi
+if tlp-stat -s 2>/dev/null | grep -q 'conflicting power-profiles-daemon'; then
+    printf 'Error: TLP still reports a power-profiles-daemon conflict.\n' >&2
+    exit 1
+fi
+systemctl is-active tlp.service
+systemctl is-active tlp-pd.service
+tlpctl list
+
+printf '\n==> Applying the quiet profile once\n'
+tlpctl power-saver || printf '  Could not switch automatically; choose the profile in the panel.\n'
+
+printf '\n==> Restarting the panel profile watcher\n'
+setsid "$HOME/.local/bin/yokkiro-profiles" watch >/dev/null 2>&1 </dev/null &
+
+printf '\nГотово. TLP — единственный бэкенд питания.\n'
+printf 'Панель: yokkiro-profiles или SUPER + ALT + P.\n'
+printf 'CLI: tlpctl get | tlpctl list | tlpctl power-saver\n'

@@ -1,0 +1,243 @@
+/* Yokkiro — settings layout independent of the selected palette. */
+#yokkiro-settings {
+    background: transparent;
+    color: @yk_ink;
+    font-family: "Noto Sans", "DejaVu Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+#settings-panel {
+    background: alpha(@yk_surface, 0.97);
+    border: 1px solid alpha(@yk_accent, 0.14);
+    border-radius: 10px;
+}
+#settings-panel .settings-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid alpha(@yk_accent, 0.10);
+}
+#settings-panel .settings-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: @yk_ink;
+    font-family: "Montserrat", "Noto Sans", sans-serif;
+}
+#settings-panel .settings-brand { font-size: 11px; color: @yk_muted; }
+#settings-navigation {
+    background: alpha(@yk_accent, 0.04);
+    border-right: 1px solid alpha(@yk_accent, 0.10);
+}
+#settings-sidebar {
+    background: transparent;
+    color: @yk_muted;
+    padding: 10px 7px;
+    min-width: 172px;
+}
+#settings-sidebar row {
+    padding: 10px;
+    margin: 2px 0;
+    border-radius: 6px;
+    outline: none;
+    font-weight: 700;
+}
+#settings-sidebar row:hover { background: alpha(@yk_accent, 0.07); color: @yk_ink; }
+#settings-sidebar row:selected { background: alpha(@yk_accent, 0.10); color: @yk_ink; }
+#settings-sidebar image { color: @yk_muted; }
+#settings-panel .sidebar-help { margin: 0 8px; font-size: 11px; }
+#settings-panel .settings-page { padding: 16px 18px; }
+#settings-panel .settings-page-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: @yk_ink;
+    font-family: "Montserrat", "Noto Sans", sans-serif;
+    margin-bottom: 2px;
+}
+#settings-panel .settings-section { color: @yk_ink; font-weight: 700; font-size: 14px; }
+#settings-panel .settings-row-title { color: @yk_ink; font-weight: 700; }
+#settings-panel .settings-muted { color: @yk_muted; font-size: 12px; font-weight: 500; }
+#settings-panel .settings-note { color: @yk_muted; font-size: 11px; font-weight: 500; }
+#settings-panel .settings-row { padding: 3px 0; }
+#settings-panel .settings-card, #settings-panel .settings-hero {
+    padding: 10px;
+    background: alpha(@yk_accent, 0.03);
+    border: 1px solid alpha(@yk_accent, 0.08);
+    border-radius: 8px;
+}
+#settings-panel .settings-card > .settings-row + .settings-row {
+    border-top: 1px solid alpha(@yk_accent, 0.07);
+    padding-top: 9px;
+}
+#settings-panel .settings-footer {
+    padding: 10px 14px;
+    border-top: 1px solid alpha(@yk_accent, 0.10);
+}
+#settings-panel .error { color: @yk_danger; }
+#settings-panel .check-state { font-size: 11px; font-weight: 700; }
+#settings-panel .check-state.ok { color: @yk_good; }
+#settings-panel .check-state.warning { color: @yk_warning; }
+#settings-panel .check-state.error { color: @yk_danger; }
+#settings-panel button, #settings-panel combobox button, #yokkiro-wifi-password button {
+    background: alpha(@yk_accent, 0.06);
+    background-image: none;
+    color: @yk_ink;
+    border: 1px solid alpha(@yk_accent, 0.08);
+    border-radius: 6px;
+    padding: 7px 10px;
+    min-width: 0;
+    min-height: 0;
+    font-weight: 700;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+    transition: background-color 100ms ease;
+}
+#settings-panel button:hover, #settings-panel button:focus {
+    background: alpha(@yk_accent, 0.10);
+    border-color: alpha(@yk_accent, 0.12);
+    color: @yk_ink;
+}
+#settings-panel button:disabled { color: @yk_muted; }
+#settings-panel button.selected:disabled { color: @yk_ink; background: alpha(@yk_accent, 0.10); }
+#settings-panel button.close { background: transparent; font-size: 20px; padding: 0 7px; }
+#settings-panel button.close:hover { background: alpha(@yk_accent, 0.07); }
+#settings-panel button.settings-link { padding: 10px 13px; }
+#settings-panel .settings-arrow { color: @yk_muted; font-size: 19px; }
+#settings-panel .network-row { padding: 9px 12px; }
+#settings-panel .network-address { font-family: "DejaVu Sans Mono", monospace; font-size: 12px; }
+#settings-panel scale { padding: 8px 0; }
+#settings-panel scale trough {
+    background: alpha(@yk_accent, 0.12);
+    min-height: 4px;
+    border: none;
+    border-radius: 3px;
+}
+#settings-panel scale highlight { background: @yk_accent; border: none; border-radius: 3px; }
+#settings-panel scale slider {
+    background: @yk_ink;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    min-height: 10px;
+    min-width: 10px;
+    margin: -4px 0;
+}
+#settings-panel switch {
+    background: alpha(@yk_accent, 0.10);
+    border: 1px solid alpha(@yk_accent, 0.12);
+    border-radius: 12px;
+    min-height: 20px;
+    min-width: 36px;
+}
+#settings-panel switch:checked { background: @yk_accent; }
+#settings-panel switch slider {
+    background: @yk_accent;
+    border: none;
+    box-shadow: none;
+    border-radius: 10px;
+}
+#settings-panel switch:checked slider { background: @yk_on_accent; }
+#settings-panel scrolledwindow, #settings-panel viewport { background: transparent; border: none; }
+#settings-panel scrollbar { background: transparent; }
+#settings-panel scrollbar slider {
+    background: alpha(@yk_accent, 0.25);
+    border: none;
+    min-width: 4px;
+    min-height: 20px;
+    margin: 0 2px;
+}
+#settings-panel .settings-command {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 11px;
+    color: @yk_ink;
+    padding: 12px;
+    background: alpha(@yk_accent, 0.04);
+    border-radius: 6px;
+}
+#settings-panel .wallpaper-preview {
+    background: alpha(@yk_accent, 0.08);
+    border-radius: 7px;
+}
+#settings-panel flowbox { background: transparent; }
+#settings-panel flowboxchild {
+    background: alpha(@yk_accent, 0.03);
+    border: 1px solid alpha(@yk_accent, 0.08);
+    border-radius: 8px;
+    padding: 7px;
+}
+#settings-panel flowboxchild:hover,
+#settings-panel flowboxchild:selected {
+    background: alpha(@yk_accent, 0.10);
+    border-color: alpha(@yk_accent, 0.22);
+}
+#settings-panel .wallpaper-tile { min-width: 154px; color: @yk_ink; }
+#settings-panel button.wallpaper-apply {
+    background: @yk_accent;
+    color: @yk_on_accent;
+}
+#settings-panel button.wallpaper-apply:hover,
+#settings-panel button.palette-apply:hover,
+#settings-panel button.bar-apply:hover { box-shadow: inset 0 0 0 1px alpha(@yk_on_accent, 0.52); }
+#settings-panel button.palette-choice {
+    padding: 8px;
+    background: alpha(@yk_accent, 0.035);
+    border: 1px solid alpha(@yk_accent, 0.10);
+}
+#settings-panel button.palette-choice:hover,
+#settings-panel button.palette-choice.selected {
+    background: alpha(@yk_accent, 0.09);
+    border-color: alpha(@yk_accent, 0.35);
+}
+#settings-panel button.palette-apply { background: @yk_accent; color: @yk_on_accent; }
+#settings-panel .bar-preview {
+    background: alpha(@yk_accent, 0.055);
+    border-radius: 9px;
+    padding: 13px 8px;
+    min-height: 38px;
+}
+#settings-panel .bar-preview.compact { padding: 9px 6px; min-height: 28px; }
+#settings-panel .bar-preview-pill {
+    background: alpha(@yk_surface, 0.98);
+    border: 1px solid alpha(@yk_accent, 0.15);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: @yk_ink;
+    font-size: 12px;
+}
+#settings-panel .bar-preview.compact .bar-preview-pill {
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+}
+#settings-panel .bar-module-row {
+    background: alpha(@yk_accent, 0.03);
+    border-radius: 7px;
+    padding: 8px;
+    min-width: 228px;
+}
+#settings-panel button.bar-apply { background: @yk_accent; color: @yk_on_accent; }
+#yokkiro-settings menu, #yokkiro-wifi-password {
+    background: alpha(@yk_surface, 0.98);
+    color: @yk_ink;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+#yokkiro-settings menuitem { padding: 7px 10px; }
+#yokkiro-settings menuitem:hover { background: alpha(@yk_accent, 0.08); }
+#yokkiro-wifi-password entry {
+    background: alpha(@yk_surface, 0.60);
+    color: @yk_ink;
+    caret-color: @yk_ink;
+    border: 1px solid alpha(@yk_accent, 0.12);
+    box-shadow: none;
+}
+
+/* YOKKIRO PALETTE START */
+@define-color yk_surface #f6ead5;
+@define-color yk_ink #3c2a18;
+@define-color yk_muted #674b2a;
+@define-color yk_accent #875511;
+@define-color yk_on_accent #ffffff;
+@define-color yk_danger #9b3442;
+@define-color yk_warning #7e510a;
+@define-color yk_good #345f3c;
+/* YOKKIRO PALETTE END */

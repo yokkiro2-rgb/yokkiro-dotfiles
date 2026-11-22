@@ -1,0 +1,4 @@
+#!/bin/sh
+# Exit 0 = on battery (idle suspend allowed), non-zero = on AC (defer).
+busctl get-property org.freedesktop.UPower /org/freedesktop/UPower \
+    org.freedesktop.UPower OnBattery | grep -q true
